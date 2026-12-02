@@ -14,7 +14,7 @@ Collection and search pages are **URL-first** (`GET /search?q=`, `GET /images?to
 - `/research` accepts URL-first `q` (title), `township`, and `subject` (category `_id`).
 - `/families` is a static A–Z index of `familyLine` documents; detail pages list publicly linked people.
 - Photographer remains a free-text string on `historicalImage`. A later Studio migration may replace it with a `photographer` document reference; until then the public facet normalizes casing in the dropdown only.
-- Image, document, research, people, place, subject, organization, property, and family **detail** HTML is prerendered at build.
+- Image, people, place, subject, organization, property, and family **detail** HTML is prerendered at build. Document and research details are SSR (`/documents/*`, `/research/*`).
 - People `/people/:slug`, places `/places/:slug`, subjects `/subjects/:slug`, organizations `/organizations/:slug`, properties `/properties/:slug`, and families `/families/:slug` prefer `slug.current` and fall back to `_id`. Images and documents stay on `archiveId`.
 
 ## Pagefind

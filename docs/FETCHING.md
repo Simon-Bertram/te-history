@@ -27,13 +27,14 @@ The GROQ **projection** is the public contract. If a field is not in the project
    Read the Studio schema (or document in Studio) for exact field names, nested objects, and `_type` values. Nested menus, portable text, and references need nested projections.
 
 2. **Refresh `schema.json` when Studio types change**  
-   From the Studio repo:
+   From the Studio repo (`studio-tehs-document-db`):
 
    ```bash
-   bunx sanity schema extract --path=/path/to/te-history/schema.json --force
+   bun run typegen:extract
+   # Non-sibling checkouts: TE_HISTORY_ROOT=/absolute/path/to/te-history
    ```
 
-   Commit the updated `schema.json` with the frontend change. Stale extracts leave arrays typed as old members only (for example `navLink` without `navMenu`).
+   Then in this repo: `bun run typegen && bun run check`. Commit the updated `schema.json` and `sanity.types.ts` with the frontend change. Stale extracts leave arrays typed as old members only (for example `navLink` without `navMenu`).
 
 3. **Add or extend a named `defineQuery` in `src/lib/`**  
    Put GROQ next to related helpers (`people.ts`, `siteNavigation.ts`, …). Do not embed large queries in `.astro` files.

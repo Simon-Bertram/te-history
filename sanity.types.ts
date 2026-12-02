@@ -215,9 +215,9 @@ export type SiteNavigation = {
   >;
 };
 
-export type ImageIdentifier = {
+export type Identifier = {
   _id: string;
-  _type: "imageIdentifier";
+  _type: "identifier";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
@@ -376,110 +376,6 @@ export type Slug = {
   source?: string;
 };
 
-export type CategoryReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "category";
-};
-
-export type ResearchArticle = {
-  _id: string;
-  _type: "researchArticle";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  archiveId?: string;
-  title?: string;
-  slug?: Slug;
-  featuredOnSite?: boolean;
-  featuredRank?: number;
-  townships?: Array<
-    {
-      _key: string;
-    } & TownshipReference
-  >;
-  peopleMentioned?: Array<
-    {
-      _key: string;
-    } & PersonReference
-  >;
-  propertiesMentioned?: Array<
-    {
-      _key: string;
-    } & PropertyReference
-  >;
-  organizations?: ArrayOf<BusinessReference | OrganizationReference>;
-  subjects?: Array<
-    {
-      _key: string;
-    } & CategoryReference
-  >;
-  body?: Array<
-    | {
-        children?: Array<{
-          marks?: Array<string>;
-          text?: string;
-          _type: "span";
-          _key: string;
-        }>;
-        style?:
-          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-        listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
-        level?: number;
-        _type: "block";
-        _key: string;
-      }
-    | ({
-        _key: string;
-      } & HistoricalImageEmbed)
-    | {
-        asset?: SanityImageAssetReference;
-        media?: unknown;
-        hotspot?: SanityImageHotspot;
-        crop?: SanityImageCrop;
-        caption?: string;
-        alt?: string;
-        imageRole?: "figure" | "aside";
-        _type: "image";
-        _key: string;
-      }
-    | ({
-        _key: string;
-      } & MapEmbed)
-    | ({
-        _key: string;
-      } & InternalSubLinks)
-    | ({
-        _key: string;
-      } & Table)
-  >;
-  notesAndReferences?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal";
-    listItem?: "bullet";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
-  internalComments?: string;
-};
-
 export type LocationReference = {
   _ref: string;
   _type: "reference";
@@ -492,6 +388,13 @@ export type PlaceCollectionReference = {
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "placeCollection";
+};
+
+export type CategoryReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "category";
 };
 
 export type QuarterlyArticleReference = {
@@ -628,132 +531,6 @@ export type PlaceCollection = {
   slug?: Slug;
 };
 
-export type QuarterlyArticle = {
-  _id: string;
-  _type: "quarterlyArticle";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  slug?: Slug;
-  authorText?: string;
-  issueRef?: QuarterlyIssueReference;
-  startPage?: number;
-  endPage?: number;
-  sourceKey?: string;
-  sourceUrl?: string;
-  summary?: string;
-  body?: Array<
-    | {
-        children?: Array<{
-          marks?: Array<string>;
-          text?: string;
-          _type: "span";
-          _key: string;
-        }>;
-        style?:
-          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-        listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
-        level?: number;
-        _type: "block";
-        _key: string;
-      }
-    | ({
-        _key: string;
-      } & HistoricalImageEmbed)
-    | {
-        asset?: SanityImageAssetReference;
-        media?: unknown;
-        hotspot?: SanityImageHotspot;
-        crop?: SanityImageCrop;
-        caption?: string;
-        alt?: string;
-        imageRole?: "figure" | "aside";
-        _type: "image";
-        _key: string;
-      }
-    | ({
-        _key: string;
-      } & PageBreak)
-  >;
-  notesAndReferences?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal";
-    listItem?: "bullet";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
-  internalComments?: string;
-  subjects?: Array<
-    {
-      _key: string;
-    } & CategoryReference
-  >;
-  propertiesMentioned?: Array<
-    {
-      _key: string;
-    } & PropertyReference
-  >;
-  peopleMentioned?: Array<
-    {
-      _key: string;
-    } & PersonReference
-  >;
-  organizations?: ArrayOf<BusinessReference | OrganizationReference>;
-};
-
-export type SanityFileAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
-};
-
-export type QuarterlyIssue = {
-  _id: string;
-  _type: "quarterlyIssue";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  volume?: number;
-  issueNumber?: number;
-  combinedIssue?: boolean;
-  issueNumberEnd?: number;
-  season?: "spring" | "summer" | "autumn" | "winter";
-  publicationDate?: HistoricalDate;
-  yearSearch?: string;
-  sourceKey?: string;
-  coverImage?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
-  pdfAsset?: {
-    asset?: SanityFileAssetReference;
-    media?: unknown;
-    _type: "file";
-  };
-  tocNotes?: string;
-};
-
 export type Organization = {
   _id: string;
   _type: "organization";
@@ -868,6 +645,7 @@ export type Deed = {
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
+    alt?: string;
     _type: "image";
   };
   scanSource?: PrimarySourceReference;
@@ -881,6 +659,7 @@ export type PrimarySource = {
   _rev: string;
   archiveId?: string;
   title?: string;
+  slug?: Slug;
   documentKind?:
     | "newspaperArticle"
     | "newspaperAdvertisement"
@@ -906,6 +685,7 @@ export type PrimarySource = {
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
+    alt?: string;
     _type: "image";
   };
   transcription?: Array<
@@ -919,11 +699,21 @@ export type PrimarySource = {
         style?:
           "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
         listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
+        markDefs?: Array<
+          | {
+              reference?:
+                | PrimarySourceReference
+                | ResearchArticleReference
+                | QuarterlyArticleReference;
+              _type: "internalLink";
+              _key: string;
+            }
+          | {
+              href?: string;
+              _type: "link";
+              _key: string;
+            }
+        >;
         level?: number;
         _type: "block";
         _key: string;
@@ -956,6 +746,251 @@ export type PrimarySource = {
   >;
   citations?: ArrayOf<QuarterlyArticleReference | ThenAndNowReference>;
   internalComments?: string;
+};
+
+export type ResearchArticle = {
+  _id: string;
+  _type: "researchArticle";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  archiveId?: string;
+  title?: string;
+  slug?: Slug;
+  featuredOnSite?: boolean;
+  featuredRank?: number;
+  townships?: Array<
+    {
+      _key: string;
+    } & TownshipReference
+  >;
+  peopleMentioned?: Array<
+    {
+      _key: string;
+    } & PersonReference
+  >;
+  propertiesMentioned?: Array<
+    {
+      _key: string;
+    } & PropertyReference
+  >;
+  organizations?: ArrayOf<BusinessReference | OrganizationReference>;
+  subjects?: Array<
+    {
+      _key: string;
+    } & CategoryReference
+  >;
+  body?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<
+          | {
+              reference?:
+                | PrimarySourceReference
+                | ResearchArticleReference
+                | QuarterlyArticleReference;
+              _type: "internalLink";
+              _key: string;
+            }
+          | {
+              href?: string;
+              _type: "link";
+              _key: string;
+            }
+        >;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & HistoricalImageEmbed)
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        caption?: string;
+        alt?: string;
+        imageRole?: "figure" | "aside";
+        _type: "image";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & MapEmbed)
+    | ({
+        _key: string;
+      } & InternalSubLinks)
+    | ({
+        _key: string;
+      } & Table)
+  >;
+  notesAndReferences?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal";
+    listItem?: "bullet";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  internalComments?: string;
+};
+
+export type QuarterlyArticle = {
+  _id: string;
+  _type: "quarterlyArticle";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  archiveId?: string;
+  title?: string;
+  slug?: Slug;
+  authorText?: string;
+  issueRef?: QuarterlyIssueReference;
+  startPage?: number;
+  endPage?: number;
+  sourceKey?: string;
+  sourceUrl?: string;
+  summary?: string;
+  body?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<
+          | {
+              reference?:
+                | PrimarySourceReference
+                | ResearchArticleReference
+                | QuarterlyArticleReference;
+              _type: "internalLink";
+              _key: string;
+            }
+          | {
+              href?: string;
+              _type: "link";
+              _key: string;
+            }
+        >;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & HistoricalImageEmbed)
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        caption?: string;
+        alt?: string;
+        imageRole?: "figure" | "aside";
+        _type: "image";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & PageBreak)
+  >;
+  notesAndReferences?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal";
+    listItem?: "bullet";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  internalComments?: string;
+  subjects?: Array<
+    {
+      _key: string;
+    } & CategoryReference
+  >;
+  propertiesMentioned?: Array<
+    {
+      _key: string;
+    } & PropertyReference
+  >;
+  peopleMentioned?: Array<
+    {
+      _key: string;
+    } & PersonReference
+  >;
+  organizations?: ArrayOf<BusinessReference | OrganizationReference>;
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type QuarterlyIssue = {
+  _id: string;
+  _type: "quarterlyIssue";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  volume?: number;
+  issueNumber?: number;
+  combinedIssue?: boolean;
+  issueNumberEnd?: number;
+  season?: "spring" | "summer" | "autumn" | "winter";
+  publicationDate?: HistoricalDate;
+  yearSearch?: string;
+  sourceKey?: string;
+  coverImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  pdfAsset?: {
+    asset?: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
+  tocNotes?: string;
 };
 
 export type DeedReference = {
@@ -1226,7 +1261,7 @@ export type AllSanitySchemaTypes =
   | HistoricalImageEmbed
   | MapEmbed
   | SiteNavigation
-  | ImageIdentifier
+  | Identifier
   | DonationCategory
   | FamilyLine
   | QuarterlyIssueReference
@@ -1238,10 +1273,9 @@ export type AllSanitySchemaTypes =
   | SanityImageCrop
   | SanityImageHotspot
   | Slug
-  | CategoryReference
-  | ResearchArticle
   | LocationReference
   | PlaceCollectionReference
+  | CategoryReference
   | QuarterlyArticleReference
   | ThenAndNowReference
   | DonationReference
@@ -1250,14 +1284,15 @@ export type AllSanitySchemaTypes =
   | Donation
   | Geopoint
   | PlaceCollection
-  | QuarterlyArticle
-  | SanityFileAssetReference
-  | QuarterlyIssue
   | Organization
   | Business
   | PrimarySourceReference
   | Deed
   | PrimarySource
+  | ResearchArticle
+  | QuarterlyArticle
+  | SanityFileAssetReference
+  | QuarterlyIssue
   | DeedReference
   | Property
   | Location
@@ -1505,6 +1540,7 @@ export type DOCUMENTS_PAGE_QUERY_RESULT = {
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
+      alt?: string;
       _type: "image";
     } | null;
   }>;
@@ -1530,11 +1566,21 @@ export type DOCUMENT_BY_ARCHIVE_ID_QUERY_RESULT = {
         style?:
           "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
         listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
+        markDefs?: Array<
+          | {
+              reference?:
+                | PrimarySourceReference
+                | QuarterlyArticleReference
+                | ResearchArticleReference;
+              _type: "internalLink";
+              _key: string;
+            }
+          | {
+              href?: string;
+              _type: "link";
+              _key: string;
+            }
+        >;
         level?: number;
         _type: "block";
         _key: string;
@@ -1620,6 +1666,7 @@ export type DOCUMENT_BY_ARCHIVE_ID_QUERY_RESULT = {
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
+    alt?: string;
     _type: "image";
   } | null;
 } | null;
@@ -2465,6 +2512,7 @@ export type LATEST_QUARTERLY_ISSUE_QUERY_RESULT = {
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
+    alt?: string;
     _type: "image";
   } | null;
   articles: Array<{
@@ -2521,11 +2569,21 @@ export type QUARTERLY_ARTICLE_BY_SLUG_QUERY_RESULT = {
         style?:
           "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
         listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
+        markDefs?: Array<
+          | {
+              reference?:
+                | PrimarySourceReference
+                | QuarterlyArticleReference
+                | ResearchArticleReference;
+              _type: "internalLink";
+              _key: string;
+            }
+          | {
+              href?: string;
+              _type: "link";
+              _key: string;
+            }
+        >;
         level?: number;
         _type: "block";
         _key: string;
@@ -2622,11 +2680,21 @@ export type QUARTERLY_ARTICLE_PATHS_QUERY_RESULT = Array<{
         style?:
           "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
         listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
+        markDefs?: Array<
+          | {
+              reference?:
+                | PrimarySourceReference
+                | QuarterlyArticleReference
+                | ResearchArticleReference;
+              _type: "internalLink";
+              _key: string;
+            }
+          | {
+              href?: string;
+              _type: "link";
+              _key: string;
+            }
+        >;
         level?: number;
         _type: "block";
         _key: string;
@@ -2741,11 +2809,21 @@ export type RESEARCH_BY_SLUG_QUERY_RESULT = {
         style?:
           "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
         listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
+        markDefs?: Array<
+          | {
+              reference?:
+                | PrimarySourceReference
+                | QuarterlyArticleReference
+                | ResearchArticleReference;
+              _type: "internalLink";
+              _key: string;
+            }
+          | {
+              href?: string;
+              _type: "link";
+              _key: string;
+            }
+        >;
         level?: number;
         _type: "block";
         _key: string;
@@ -2881,11 +2959,21 @@ export type RESEARCH_PATHS_QUERY_RESULT = Array<{
         style?:
           "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
         listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
+        markDefs?: Array<
+          | {
+              reference?:
+                | PrimarySourceReference
+                | QuarterlyArticleReference
+                | ResearchArticleReference;
+              _type: "internalLink";
+              _key: string;
+            }
+          | {
+              href?: string;
+              _type: "link";
+              _key: string;
+            }
+        >;
         level?: number;
         _type: "block";
         _key: string;

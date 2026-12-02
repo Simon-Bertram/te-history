@@ -2,7 +2,7 @@
 
 Public catalog for the Tredyffrin Easttown Historical Society: History Quarterly, photographs, documents, people, places, and research.
 
-Content comes from Sanity. The site is Astro 7 with the Cloudflare adapter: static pages plus SSR on `/search`, `/images`, `/documents`, and `/research`.
+Content comes from Sanity. The site is Astro 7 with the Cloudflare adapter: static pages plus SSR on `/search`, `/images`, `/documents`, `/documents/*`, `/research`, `/research/*`, `/organizations`, and `/properties`.
 
 ## Setup
 
@@ -37,7 +37,7 @@ The Worker is already configured in `wrangler.jsonc` (`name`: `te-history`). Liv
 bun run deploy
 ```
 
-That runs `astro build` then `wrangler deploy`. Static detail pages are generated at build time against Sanity; SSR catalog and search routes query Sanity on request.
+That runs `astro build` then `wrangler deploy`. Static detail pages are generated at build time against Sanity; SSR catalog, search, document detail, and research detail routes query Sanity on request.
 
 If the first deploy used a placeholder `PUBLIC_SITE_URL`, update `.env` to the printed workers.dev URL and run `bun run deploy` again so canonicals and the sitemap match.
 

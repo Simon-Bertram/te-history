@@ -1,36 +1,50 @@
 ---
+export const prerender = false
+
+import CatalogNotFound from '../../components/CatalogNotFound.astro'
 import PortableTextBody from '../../components/PortableTextBody.astro'
 import Layout from '../../layouts/Layout.astro'
-import {getResearchStaticPaths} from '../../lib/research'
+import {getResearchBySlug} from '../../lib/research'
+import {rewriteNotFound} from '../../lib/notFound'
+import {setSsrCacheControl} from '../../lib/ssrCache'
 
-export async function getStaticPaths() {
-	return getResearchStaticPaths()
-}
+setSsrCacheControl(Astro.response.headers)
 
-const {article} = Astro.props
-const slug = article.slug ?? Astro.params.slug ?? ''
+const slug = Astro.params.slug ?? ''
+const article = slug ? await getResearchBySlug(slug) : null
+if (!article) rewriteNotFound(Astro)
 ---
 
-<Layout title={article.title ?? slug} ogType="article">
-	<p class="font-sans text-sm tracking-[0.08em] uppercase text-on-surface-variant">
-		<a href="/research" class="link-quiet text-on-surface-variant hover:text-primary">Research</a>
-	</p>
-	<h1 class="mt-3 text-display-sm text-pretty">{article.title}</h1>
-	{
-		article.body?.length ? (
-			<div class="prose prose-lg mt-8 max-w-2xl font-sans">
-				<PortableTextBody value={article.body} />
-			</div>
-		) : null
-	}
-	{
-		article.notesAndReferences?.length ? (
-			<section class="mt-16 max-w-2xl bg-surface-dim p-8">
-				<h2 class="text-2xl">Notes and references</h2>
-				<div class="prose prose-lg mt-4 font-sans">
-					<PortableTextBody value={article.notesAndReferences} />
+{
+	!article ? (
+		<Layout
+			title="Page not found"
+			description="This catalog page does not exist in the Tredyffrin Easttown Historical Society collections."
+			noIndex
+		>
+			<CatalogNotFound />
+		</Layout>
+	) : (
+		<Layout title={article.title ?? slug} ogType="article">
+			<p class="font-sans text-sm tracking-[0.08em] uppercase text-on-surface-variant">
+				<a href="/research" class="link-quiet text-on-surface-variant hover:text-primary">
+					Research
+				</a>
+			</p>
+			<h1 class="mt-3 text-display-sm text-pretty">{article.title}</h1>
+			{article.body?.length ? (
+				<div class="prose prose-lg mt-8 max-w-2xl font-sans">
+					<PortableTextBody value={article.body} />
 				</div>
-			</section>
-		) : null
-	}
-</Layout>
+			) : null}
+			{article.notesAndReferences?.length ? (
+				<section class="mt-16 max-w-2xl bg-surface-dim p-8">
+					<h2 class="text-2xl">Notes and references</h2>
+					<div class="prose prose-lg mt-4 font-sans">
+						<PortableTextBody value={article.notesAndReferences} />
+					</div>
+				</section>
+			) : null}
+		</Layout>
+	)
+}

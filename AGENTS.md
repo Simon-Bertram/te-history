@@ -41,7 +41,7 @@ Follow [docs/FETCHING.md](docs/FETCHING.md) for the Studio → `schema.json` →
 
 - Images: `urlFor` / `catalogGridSrc` / `catalogDetailSrc` in `src/lib/imageUrl.ts` (`@sanity/image-url`, `auto('format')`, srcset)
 - Rich text: `astro-portabletext` via `PortableTextBody.astro` (`historicalImageEmbed` in research body/notes and document transcription)
-- **Static by default** (`output: 'static'`). `site` is required for sitemap, canonicals, and Open Graph. Detail hubs use `getStaticPaths`. `export const prerender = false` only on `/search`, `/images`, `/documents`, `/research`, `/organizations`, and `/properties` (URL-first GET facets). Those SSR routes set `Cache-Control` via `setSsrCacheControl`.
+- **Static by default** (`output: 'static'`). `site` is required for sitemap, canonicals, and Open Graph. Detail hubs use `getStaticPaths` unless noted. `export const prerender = false` on `/search`, `/images`, `/documents`, `/documents/*`, `/research`, `/research/*`, `/organizations`, and `/properties` (URL-first GET facets plus document and research details). Those SSR routes set `Cache-Control` via `setSsrCacheControl`.
 - `useCdn: false` — build against the Content Lake, not a stale API CDN snapshot
 - Content lives in Sanity. Do not add Astro content collections
 - Public UI is `.astro`. Do not embed Sanity Studio on this site. Keep the `sanity` package for `bun run typegen` only.
@@ -61,7 +61,7 @@ Do not invent a new look or apply generic dashboard/shadcn layouts.
 
 ## Search and catalogs
 
-Follow [docs/SEARCH.md](docs/SEARCH.md). URL-first GET params (`/search?q=`, `/images?township=&location=&subject=&decade=&sort=&page=`). No TanStack Query, SWR, or React search islands. Image, document, and research **detail** pages are prerendered; Pagefind over `dist/` is a follow-up, not a replacement for GROQ Archive ID search.
+Follow [docs/SEARCH.md](docs/SEARCH.md). URL-first GET params (`/search?q=`, `/images?township=&location=&subject=&decade=&sort=&page=`). No TanStack Query, SWR, or React search islands. Image **detail** pages are prerendered; document and research details are SSR (`/documents/*`, `/research/*`). Pagefind over `dist/` is a follow-up, not a replacement for GROQ Archive ID search.
 
 Facet lists: Tredyffrin/Easttown first (`sortTownshipsFirst`); fuzzy subjects last (`sortSubjectsDemoteFuzzy`). Limits live in `src/lib/limits.ts`.
 

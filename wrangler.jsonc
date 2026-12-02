@@ -16,7 +16,7 @@
 			"/documents",
 			"/documents/*",
 			"/research",
-			"/research/",
+			"/research/*",
 			"/organizations",
 			"/organizations/",
 			"/properties",

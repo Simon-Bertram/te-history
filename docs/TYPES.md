@@ -8,7 +8,7 @@ A Sanity document type (`person`, `historicalImage`) is not what a page receives
 
 `bun run typegen` (`sanity typegen generate`) reads:
 
-1. [`schema.json`](../schema.json) — static extract of Studio types used by this frontend (there is no local Studio, so this file is committed instead of running `sanity schema extract`).
+1. [`schema.json`](../schema.json) — static extract of Studio types used by this frontend (refresh via Studio `bun run typegen:extract`; see [FETCHING.md](FETCHING.md)).
 2. Named `defineQuery(...)` variables under `src/lib/` (see [`sanity.cli.ts`](../sanity.cli.ts)).
 
 It writes [`sanity.types.ts`](../sanity.types.ts). Do not edit that file. Change the query or schema, then regenerate.
