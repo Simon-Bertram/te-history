@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/cloudflare": "15.0.0",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/sitemap": "3.7.8",
     "@iconify-json/lucide": "^1.2.169",
     "@sanity/astro": "latest",
@@ -36,5 +36,9 @@
   },
   "allowScripts": {
     "esbuild": true
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "cf": "^1.4.0"
   }
 }

@@ -6,7 +6,7 @@
       "name": "te-history",
       "dependencies": {
         "@astrojs/check": "^0.9.12",
-        "@astrojs/cloudflare": "15.0.0",
+        "@astrojs/cloudflare": "^15.0.0",
         "@astrojs/sitemap": "3.7.8",
         "@iconify-json/lucide": "^1.2.169",
         "@sanity/astro": "latest",
@@ -22,6 +22,10 @@
         "tailwindcss": "^4.3.5",
         "typescript": "^6.0.3",
         "wrangler": "^4.177.0",
+      },
+      "devDependencies": {
+        "@cloudflare/vite-plugin": "^2.0.0",
+        "cf": "^1.4.0",
       },
     },
   },
@@ -1197,6 +1201,8 @@
     "ccount": ["ccount@2.0.1", "", {}, "sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg=="],
 
     "ce-la-react": ["ce-la-react@0.3.2", "", { "peerDependencies": { "react": ">=17.0.0" } }, "sha512-QJ6k4lOD/btI08xG8jBPxRCGXvCnusGGkTsiXk0u3NqUu/W+BXRnFD4PYjwtqh8AWmGa5LDbGk0fLQsqr0nSMA=="],
+
+    "cf": ["cf@1.4.0", "", { "dependencies": { "@cloudflare/build-output-utils": "^1.0.0", "@cloudflare/config": "^1.0.0", "@cloudflare/runtime-types": "^1.0.0", "miniflare": "^5.20261207.0" }, "bin": { "cf": "./bin/cf", "cloudflare": "./bin/cf" } }, "sha512-GTnhtXyZ8DxHu0Gm7Y1sR+Aqu40M8v1ywq1S6VYVAwMq4lx2+Sjqa7r/y89W63IOspZ25RwDqnE0j2/rv0Shxg=="],
 
     "chalk": ["chalk@5.3.0", "", {}, "sha512-dLitG79d+GV1Nb/VYcCDFivJeK1hiukt9QjRNVOsUtTy1rR1YJsmpGGTZ3qJos+uw7WmWF4wUwBd9jxjocFC2w=="],
 
