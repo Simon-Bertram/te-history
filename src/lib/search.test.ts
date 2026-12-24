@@ -50,6 +50,26 @@ describe('groupSearchHits', () => {
 		expect(grouped.groups[4]?.hits[0]?.href).toBe('/places/l1')
 	})
 
+	test('shows the Quarterly archiveId and sourceKey as meta', () => {
+		const grouped = groupSearchHits('Q16,1,2', {
+			quarterly: [
+				{
+					_id: 'q1',
+					_type: 'quarterlyArticle',
+					title: 'The Upper Main Line Area, an Introduction to its History',
+					slug: 'the-upper-main-line-area-an-introduction-to-its-history',
+					archiveId: 'Q16,1,2',
+					sourceKey: 'v16n1p002',
+				},
+			],
+		})
+		expect(grouped.groups.map((group) => group.label)).toEqual(['Quarterly'])
+		expect(grouped.groups[0]?.hits[0]?.meta).toBe('Q16,1,2 · v16n1p002')
+		expect(grouped.groups[0]?.hits[0]?.href).toBe(
+			'/quarterly/the-upper-main-line-area-an-introduction-to-its-history',
+		)
+	})
+
 	test('pins an exact Archive ID image match first', () => {
 		const grouped = groupSearchHits('MF37', {
 			images: [

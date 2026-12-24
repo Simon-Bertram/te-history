@@ -87,7 +87,11 @@ export function groupSearchHits(
 		{
 			label: 'Quarterly',
 			type: 'quarterlyArticle',
-			hits: toHits(result?.quarterly, (doc) => doc.title ?? 'Untitled', (doc) => doc.sourceKey),
+			hits: toHits(
+				result?.quarterly,
+				(doc) => doc.title ?? 'Untitled',
+				(doc) => [doc.archiveId, doc.sourceKey].filter(Boolean).join(' · '),
+			),
 		},
 		{
 			label: 'Research',

@@ -23,6 +23,7 @@ const QUARTERLY_ARTICLE_LIST_PROJECTION = /* groq */ `
 
 const QUARTERLY_ARTICLE_DETAIL_PROJECTION = /* groq */ `
 	_id,
+	archiveId,
 	title,
 	authorText,
 	startPage,
