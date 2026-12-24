@@ -1,4 +1,4 @@
-import type {FALLBACK_IMAGES_QUERY_RESULT} from '../../sanity.types'
+import type {FALLBACK_IMAGES_QUERY_RESULT, FEATURED_IMAGES_QUERY_RESULT} from '../../sanity.types'
 import {
 	CONCRETE_SUBJECTS,
 	CORE_TOWNSHIPS,
@@ -7,7 +7,7 @@ import {
 	VALLEY_FORGE,
 } from './limits'
 
-export type CatalogImage = FALLBACK_IMAGES_QUERY_RESULT[number]
+export type CatalogImage = (FEATURED_IMAGES_QUERY_RESULT | FALLBACK_IMAGES_QUERY_RESULT)[number]
 export type CatalogImageCard = Pick<
 	CatalogImage,
 	'_id' | 'title' | 'archiveId' | 'dateTaken' | 'township' | 'imageFile'

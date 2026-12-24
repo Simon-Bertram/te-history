@@ -3,6 +3,7 @@ import {sanityClient} from 'sanity:client'
 
 import type {
 	FEATURED_RESEARCH_FALLBACK_QUERY_RESULT,
+	FEATURED_RESEARCH_QUERY_RESULT,
 	RESEARCH_ARTICLES_QUERY_RESULT,
 	RESEARCH_BY_SLUG_QUERY_RESULT,
 } from '../../sanity.types'
@@ -10,7 +11,10 @@ import {PORTABLE_TEXT_WITH_EMBEDS} from './groq'
 import {slugStaticPaths} from './href'
 import {FEATURED_RESEARCH_LIMIT} from './limits'
 
-export type FeaturedResearchArticle = FEATURED_RESEARCH_FALLBACK_QUERY_RESULT[number]
+export type FeaturedResearchArticle = (
+	| FEATURED_RESEARCH_QUERY_RESULT
+	| FEATURED_RESEARCH_FALLBACK_QUERY_RESULT
+)[number]
 export type ResearchListItem = RESEARCH_ARTICLES_QUERY_RESULT[number]
 export type ResearchArticleDetail = NonNullable<RESEARCH_BY_SLUG_QUERY_RESULT>
 

@@ -1340,20 +1340,27 @@ export type FEATURED_IMAGES_QUERY_RESULT = Array<{
 // Query: *[_type == "historicalImage" && defined(imageFile.asset) && defined(dateTaken.year) && defined(description) && defined(title) && !(title match "Untitled*") && !(archiveId match "OLA*")] | order(dateTaken.year asc)[0...80]{			_id,	title,	archiveId,	description,	dateTaken,	featuredOnSite,	featuredRank,	imageFile {		...,		alt	},	"township": township->name,	"location": location->name,	"subjects": subjects[]->title	}
 export type FALLBACK_IMAGES_QUERY_RESULT = Array<{
   _id: string;
-  title: string | null;
+  title: string;
   archiveId: string | null;
-  description: string | null;
-  dateTaken: HistoricalDate | null;
+  description: string;
+  dateTaken: {
+    _type: "historicalDate";
+    precision?: "day" | "month" | "year";
+    qualifier?: "after" | "before" | "circa" | "exact";
+    year: number;
+    month?: 1 | 10 | 11 | 12 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+    date?: string;
+  };
   featuredOnSite: boolean | null;
   featuredRank: number | null;
   imageFile: {
-    asset?: SanityImageAssetReference;
+    asset: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt: string | null;
     _type: "image";
-  } | null;
+  };
   township: string | null;
   location: string | null;
   subjects: Array<string | null> | null;
@@ -1386,7 +1393,7 @@ export type SUBJECTS_QUERY_RESULT = Array<{
 // Source: src/lib/catalog.ts
 // Variable: PHOTOGRAPHERS_QUERY
 // Query: *[_type == "historicalImage"		&& defined(imageFile.asset)		&& defined(photographer)		&& photographer != ""	].photographer
-export type PHOTOGRAPHERS_QUERY_RESULT = Array<string | null>;
+export type PHOTOGRAPHERS_QUERY_RESULT = Array<string>;
 
 // Source: src/lib/catalog.ts
 // Variable: IMAGE_BY_ARCHIVE_ID_QUERY
@@ -1676,7 +1683,7 @@ export type DOCUMENT_BY_ARCHIVE_ID_QUERY_RESULT = {
 // Query: *[_type == "familyLine" && defined(title) && title != ""] | order(title asc){			_id, title, description, "slug": coalesce(slug.current, _id),	"personCount": count(*[_type == "person" && references(^._id) && 	defined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)])	}
 export type FAMILIES_INDEX_QUERY_RESULT = Array<{
   _id: string;
-  title: string | null;
+  title: string;
   description: string | null;
   slug: string;
   personCount: number;
@@ -1720,7 +1727,7 @@ export type FAMILY_HUB_QUERY_RESULT = {
 // Query: *[_type == "familyLine" && defined(title) && title != ""]{			_id, title, description, "slug": coalesce(slug.current, _id),	"people": *[_type == "person" && references(^._id) && 	defined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)] | order(lastName asc, firstName asc){		_id, firstName, lastName, "slug": coalesce(slug.current, _id),		"imageCount": count(*[_type == "historicalImage" && references(^._id)])	},	"imageCount": count(*[_type == "historicalImage" && references(^._id)]),	"images": *[_type == "historicalImage" && references(^._id)] | order(dateTaken.year asc)[0...12]{			_id, title, archiveId, dateTaken,	imageFile {		...,		alt	},	"township": township->name	}	}
 export type FAMILY_HUB_PATHS_QUERY_RESULT = Array<{
   _id: string;
-  title: string | null;
+  title: string;
   description: string | null;
   slug: string;
   people: Array<{
@@ -1757,7 +1764,7 @@ export type ORGANIZATIONS_PAGE_QUERY_RESULT = {
     | {
         _id: string;
         _type: "business";
-        name: string | null;
+        name: string;
         slug: string;
         activeFrom: number | null;
         activeTo: number | null;
@@ -1767,7 +1774,7 @@ export type ORGANIZATIONS_PAGE_QUERY_RESULT = {
     | {
         _id: string;
         _type: "organization";
-        name: string | null;
+        name: string;
         slug: string;
         activeFrom: number | null;
         activeTo: number | null;
@@ -1912,7 +1919,7 @@ export type ORGANIZATION_HUB_PATHS_QUERY_RESULT = Array<
   | {
       _id: string;
       _type: "business";
-      name: string | null;
+      name: string;
       description: string | null;
       slug: string;
       activeFrom: number | null;
@@ -1973,7 +1980,7 @@ export type ORGANIZATION_HUB_PATHS_QUERY_RESULT = Array<
   | {
       _id: string;
       _type: "organization";
-      name: string | null;
+      name: string;
       description: string | null;
       slug: string;
       activeFrom: number | null;
@@ -2308,7 +2315,7 @@ export type PROPERTIES_PAGE_QUERY_RESULT = {
   total: number;
   properties: Array<{
     _id: string;
-    historicalName: string | null;
+    historicalName: string;
     propertyType:
       | "church"
       | "dwelling"
@@ -2417,7 +2424,7 @@ export type PROPERTY_HUB_QUERY_RESULT = {
 // Query: *[_type == "property" && defined(historicalName) && historicalName != ""]{			_id, historicalName, propertyType, evolutionNotes, modernAddress, "slug": coalesce(slug.current, _id),	"yearBuilt": yearBuilt.year,	"location": location->{_id, name, "slug": coalesce(slug.current, _id)},	"township": township->{_id, name, "slug": coalesce(slug.current, _id)},	"parentEstate": parentEstate->{_id, historicalName, "slug": coalesce(slug.current, _id)},	"notableResidents": notableResidents[]->{_id, firstName, lastName, "slug": coalesce(slug.current, _id)},	"relatedEntities": *[_type in ["organization", "business"] && references(^._id)] | order(name asc){		_id, _type, name, "slug": coalesce(slug.current, _id)	},	"imageCount": count(*[_type == "historicalImage" && references(^._id)]),	"images": *[_type == "historicalImage" && references(^._id)] | order(dateTaken.year asc)[0...12]{			_id, title, archiveId, dateTaken,	imageFile {		...,		alt	},	"township": township->name	},	"documents": *[_type == "primarySource" && references(^._id)] | order(title asc)[0...8]{			_id, title, archiveId	},	"quarterly": *[_type == "quarterlyArticle" && references(^._id)] | order(title asc)[0...8]{		_id, title, "slug": slug.current	},	"research": *[_type == "researchArticle" && references(^._id)] | order(title asc)[0...6]{		_id, title, "slug": slug.current	}	}
 export type PROPERTY_HUB_PATHS_QUERY_RESULT = Array<{
   _id: string;
-  historicalName: string | null;
+  historicalName: string;
   propertyType:
     | "church"
     | "dwelling"
@@ -2665,7 +2672,7 @@ export type QUARTERLY_ARTICLE_PATHS_QUERY_RESULT = Array<{
   startPage: number | null;
   endPage: number | null;
   summary: string | null;
-  slug: string | null;
+  slug: string;
   issue: {
     volume: number | null;
     issueNumber: number | null;
@@ -2782,7 +2789,7 @@ export type FEATURED_RESEARCH_QUERY_RESULT = Array<{
 export type FEATURED_RESEARCH_FALLBACK_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
 }>;
 
 // Source: src/lib/research.ts
@@ -2791,7 +2798,7 @@ export type FEATURED_RESEARCH_FALLBACK_QUERY_RESULT = Array<{
 export type RESEARCH_ARTICLES_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
 }>;
 
 // Source: src/lib/research.ts
@@ -3092,7 +3099,7 @@ export type RESEARCH_PATHS_QUERY_RESULT = Array<{
     _type: "block";
     _key: string;
   }> | null;
-  slug: string | null;
+  slug: string;
 }>;
 
 // Source: src/lib/search.ts
