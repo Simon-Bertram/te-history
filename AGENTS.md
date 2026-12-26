@@ -13,7 +13,7 @@ This is not a Next.js app, not a React SPA, and not a shadcn project. Do not int
 - **Astro 7** pages and components, adapter `@astrojs/cloudflare`
 - **Sanity** via `@sanity/astro` (`sanity:client`, GROQ). `site`, project, and dataset come from `PUBLIC_SITE_URL` and `PUBLIC_SANITY_*` (see `.env.example`); `astro.config.mjs` loads them with Vite `loadEnv`.
 - **Tailwind 4** tokens in `src/styles/global.css` (Curated Manuscript)
-- **Wrangler** (`wrangler.jsonc`) for Workers deploy
+- **Cloudflare CLI** (`cf`, `cloudflare.config.ts`) for Workers deploy
 - **Bun** (`bun.lock`). Tests use `bun:test`
 
 ## Commands
@@ -24,10 +24,10 @@ Use `bun` / `bunx` for every install, script, binary, and one-off CLI. Do not us
 | --- | --- |
 | Install | `bun install` |
 | Dev / build / preview | `bun run dev` / `bun run build` / `bun run preview` |
-| Deploy | `bun run deploy` (`astro build` then `wrangler deploy`) |
+| Deploy | `bun run deploy` (`cf deploy`) |
 | Dev in background | `bunx astro dev --background` |
 | Dev server control | `bunx astro dev stop` / `status` / `logs` |
-| Worker types | `bun run generate-types` or `bunx wrangler types` |
+| Worker types | `bun run generate-types` or `bunx cf workers types` |
 | Sanity TypeGen | `bun run typegen` |
 | Type check | `bun run check` |
 | Tests | `bun test` |

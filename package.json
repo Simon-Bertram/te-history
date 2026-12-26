@@ -9,9 +9,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy",
+    "deploy": "cf deploy",
     "astro": "astro",
-    "generate-types": "wrangler types",
+    "generate-types": "cf workers types",
     "typegen": "sanity typegen generate",
     "check": "astro check"
   },

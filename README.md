@@ -19,7 +19,7 @@ cp .env.example .env
 | --- | --- |
 | `bun install` | Install dependencies |
 | `bun run dev` | Local dev server |
-| `bun run build` | Production build to `./dist/` |
+| `bun run build` | Production build to `.cloudflare/output/` |
 | `bun run preview` | Preview the Worker locally |
 | `bun run deploy` | Build and deploy to Cloudflare Workers |
 | `bun run check` | Type check |
@@ -27,9 +27,9 @@ cp .env.example .env
 
 ## Deploy to Cloudflare Workers
 
-The Worker is already configured in `wrangler.jsonc` (`name`: `te-history`). Live origin: [https://te-history.simonbertram.workers.dev](https://te-history.simonbertram.workers.dev).
+The Worker is configured in `cloudflare.config.ts` (`name`: `te-history`). Live origin: [https://te-history.simonbertram.workers.dev](https://te-history.simonbertram.workers.dev).
 
-1. Log in once: `bunx wrangler login` then `bunx wrangler whoami`.
+1. Log in once: `bunx cf auth login` then `bunx cf auth whoami`. `cf` keeps its own credentials and does not reuse a Wrangler login.
 2. Set `PUBLIC_SITE_URL` in `.env` to the origin you will serve (after the first deploy this is `https://te-history.<your-account-subdomain>.workers.dev`).
 3. Deploy:
 
@@ -37,8 +37,8 @@ The Worker is already configured in `wrangler.jsonc` (`name`: `te-history`). Liv
 bun run deploy
 ```
 
-That runs `astro build` then `wrangler deploy`. Static detail pages are generated at build time against Sanity; SSR catalog, search, document detail, and research detail routes query Sanity on request.
+That runs `cf deploy`, which builds the project and uploads Cloudflare Build Output from `.cloudflare/output/v1/`. Static detail pages are generated at build time against Sanity; SSR catalog, search, document detail, and research detail routes query Sanity on request.
 
 If the first deploy used a placeholder `PUBLIC_SITE_URL`, update `.env` to the printed workers.dev URL and run `bun run deploy` again so canonicals and the sitemap match.
 
-Optional checks after deploy: home, a detail page, `/search?q=…`, `/images`, `/documents`, `/research`, a missing path (custom 404), and `robots.txt`. Tail logs with `bunx wrangler tail`.
+Optional checks after deploy: home, a detail page, `/search?q=…`, `/images`, `/documents`, `/research`, a missing path (custom 404), and `robots.txt`. Tail logs with `bunx wrangler tail te-history`.
