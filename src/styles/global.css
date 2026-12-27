@@ -1,6 +1,51 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* daisyUI 5 — manuscript theme; built-in light/dark stay off. */
+@plugin "daisyui" {
+  themes: false;
+  exclude: rootcolor, scrollbar, typography;
+  logs: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "manuscript";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  themecontroller: false;
+
+  --color-base-100: #fcf9f2;
+  --color-base-200: #f6f3ec;
+  --color-base-300: #f1eee7;
+  --color-base-content: #1c1c18;
+  --color-primary: #4d0408;
+  --color-primary-content: #fcf9f2;
+  --color-secondary: #4e6073;
+  --color-secondary-content: #fcf9f2;
+  --color-accent: #6b1b1b;
+  --color-accent-content: #fcf9f2;
+  --color-neutral: #1c1c18;
+  --color-neutral-content: #fcf9f2;
+  --color-info: #4e6073;
+  --color-info-content: #fcf9f2;
+  --color-success: #3f4a32;
+  --color-success-content: #fcf9f2;
+  --color-warning: #6b4a1b;
+  --color-warning-content: #fcf9f2;
+  --color-error: #4d0408;
+  --color-error-content: #fcf9f2;
+
+  --radius-selector: 0.125rem;
+  --radius-field: 0.125rem;
+  --radius-box: 0.125rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* ---------------------------------------------------------------------------
