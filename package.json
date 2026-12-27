@@ -5,6 +5,13 @@
   "engines": {
     "node": ">=22.21"
   },
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": ">=1.2.0",
+      "onFail": "error"
+    }
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

@@ -97,6 +97,11 @@ export type NavSubLink = {
 export type NavMenu = {
   _type: "navMenu";
   label?: string;
+  columns?: Array<
+    {
+      _key: string;
+    } & NavColumn
+  >;
   children?: Array<
     {
       _key: string;
@@ -111,6 +116,16 @@ export type NavLink = {
   href?: string;
   kind?: "page" | "search";
   purpose?: string;
+};
+
+export type NavColumn = {
+  _type: "navColumn";
+  heading?: string;
+  links?: Array<
+    {
+      _key: string;
+    } & NavSubLink
+  >;
 };
 
 export type ResearchArticleReference = {
@@ -521,6 +536,30 @@ export type Geopoint = {
   alt?: number;
 };
 
+export type PrimarySourceReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "primarySource";
+};
+
+export type Collection = {
+  _id: string;
+  _type: "collection";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  description?: string;
+  documents?: ArrayOf<PrimarySourceReference | ResearchArticleReference>;
+  images?: Array<
+    {
+      _key: string;
+    } & HistoricalImageReference
+  >;
+};
+
 export type PlaceCollection = {
   _id: string;
   _type: "placeCollection";
@@ -587,13 +626,6 @@ export type Business = {
       _key: string;
     } & CategoryReference
   >;
-};
-
-export type PrimarySourceReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "primarySource";
 };
 
 export type Deed = {
@@ -732,6 +764,7 @@ export type PrimarySource = {
       _key: string;
     } & PropertyReference
   >;
+  location?: LocationReference;
   township?: TownshipReference;
   peopleMentioned?: Array<
     {
@@ -759,6 +792,7 @@ export type ResearchArticle = {
   slug?: Slug;
   featuredOnSite?: boolean;
   featuredRank?: number;
+  location?: LocationReference;
   townships?: Array<
     {
       _key: string;
@@ -943,6 +977,8 @@ export type QuarterlyArticle = {
       _key: string;
     } & CategoryReference
   >;
+  location?: LocationReference;
+  township?: TownshipReference;
   propertiesMentioned?: Array<
     {
       _key: string;
@@ -1145,6 +1181,44 @@ export type Category = {
   migrationKeyAliases?: Array<string>;
 };
 
+export type SanityReleaseMetadata = {
+  _type: "sanity.releaseMetadata";
+  title?: string;
+  description?: string;
+  releaseType?: "asap" | "scheduled" | "undecided";
+  intendedPublishAt?: string;
+  cardinality?: "many" | "one";
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: "system.release";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?:
+    | "active"
+    | "archiving"
+    | "unarchiving"
+    | "archived"
+    | "published"
+    | "publishing"
+    | "scheduled"
+    | "scheduling";
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
+    _key: string;
+  }>;
+  userId?: string;
+};
+
 export type GeopointRadius = {
   _type: "geopointRadius";
   lat?: number;
@@ -1253,6 +1327,7 @@ export type AllSanitySchemaTypes =
   | NavSubLink
   | NavMenu
   | NavLink
+  | NavColumn
   | ResearchArticleReference
   | InternalSubLinks
   | HistoricalImageReference
@@ -1283,10 +1358,11 @@ export type AllSanitySchemaTypes =
   | DonationCategoryReference
   | Donation
   | Geopoint
+  | PrimarySourceReference
+  | Collection
   | PlaceCollection
   | Organization
   | Business
-  | PrimarySourceReference
   | Deed
   | PrimarySource
   | ResearchArticle
@@ -1302,6 +1378,8 @@ export type AllSanitySchemaTypes =
   | Township
   | County
   | Category
+  | SanityReleaseMetadata
+  | SystemRelease
   | GeopointRadius
   | SanityImagePaletteSwatch
   | SanityImagePalette
