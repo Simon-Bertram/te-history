@@ -58,28 +58,64 @@ export const ENTITY_SLUG = /* groq */ `coalesce(slug.current, _id)`
 
 export const ENTITY_SLUG_MATCH = /* groq */ `(_id == $slug || slug.current == $slug)`
 
-export const PORTABLE_TEXT_WITH_EMBEDS = /* groq */ `
-	[]{
+const INTERNAL_LINK_MARK_DEFS = /* groq */ `
+	markDefs[]{
 		...,
-		_type == "historicalImageEmbed" => {
+		_type == "internalLink" => {
 			...,
-			historicalImage->{
+			"reference": reference->{
 				_id,
+				_type,
 				title,
 				archiveId,
-				imageFile {
-					...,
-					alt,
-					${IMAGE_ASSET_DIMENSIONS}
-				}
-			}
-		},
-		_type == "internalSubLinks" => {
-			...,
-			links[]->{
-				_id,
-				title,
 				"slug": slug.current
+			}
+		}
+	}
+`
+
+const PORTABLE_TEXT_BLOCK_PROJECTION = /* groq */ `
+	...,
+	_type == "block" => {
+		...,
+		${INTERNAL_LINK_MARK_DEFS}
+	},
+	_type == "historicalImageEmbed" => {
+		...,
+		historicalImage->{
+			_id,
+			title,
+			archiveId,
+			imageFile {
+				...,
+				alt,
+				${IMAGE_ASSET_DIMENSIONS}
+			}
+		}
+	},
+	_type == "internalSubLinks" => {
+		...,
+		links[]->{
+			_id,
+			title,
+			"slug": slug.current
+		}
+	}
+`
+
+export const PORTABLE_TEXT_WITH_EMBEDS = /* groq */ `
+	[]{
+		${PORTABLE_TEXT_BLOCK_PROJECTION},
+		_type == "table" => {
+			...,
+			rows[]{
+				...,
+				cells[]{
+					...,
+					value[]{
+						${PORTABLE_TEXT_BLOCK_PROJECTION}
+					}
+				}
 			}
 		}
 	}

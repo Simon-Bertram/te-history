@@ -8,9 +8,17 @@ export interface SearchHit {
 	meta?: string
 }
 
+export interface SearchGroup {
+	label: string
+	type: string
+	hits: SearchHit[]
+	shown: number
+	total: number
+}
+
 export interface GroupedSearch {
 	query: string
-	groups: {label: string; type: string; hits: SearchHit[]}[]
+	groups: SearchGroup[]
 }
 
 export interface SearchCatalogPayload {
@@ -20,6 +28,12 @@ export interface SearchCatalogPayload {
 	research?: SearchDoc[] | null
 	people?: SearchDoc[] | null
 	places?: SearchDoc[] | null
+	imageCount?: number | null
+	documentCount?: number | null
+	quarterlyCount?: number | null
+	researchCount?: number | null
+	peopleCount?: number | null
+	placeCount?: number | null
 }
 
 type SearchDoc = {
@@ -56,6 +70,22 @@ function toHits(
 	}))
 }
 
+function searchGroup(
+	label: string,
+	type: string,
+	hits: SearchHit[],
+	count: number | null | undefined,
+): SearchGroup {
+	const shown = hits.length
+	return {
+		label,
+		type,
+		hits,
+		shown,
+		total: typeof count === 'number' ? count : shown,
+	}
+}
+
 /** Group GROQ hits and drop empty types. Archive-ID queries pin an exact image match first. */
 export function groupSearchHits(
 	rawQuery: string,
@@ -78,39 +108,44 @@ export function groupSearchHits(
 	}
 
 	const groups = [
-		{label: 'Images', type: 'historicalImage', hits: images},
-		{
-			label: 'Documents',
-			type: 'primarySource',
-			hits: toHits(result?.documents, (doc) => doc.title ?? 'Untitled', (doc) => doc.newspaper),
-		},
-		{
-			label: 'Quarterly',
-			type: 'quarterlyArticle',
-			hits: toHits(
+		searchGroup('Images', 'historicalImage', images, result?.imageCount),
+		searchGroup(
+			'Documents',
+			'primarySource',
+			toHits(result?.documents, (doc) => doc.title ?? 'Untitled', (doc) => doc.newspaper),
+			result?.documentCount,
+		),
+		searchGroup(
+			'Quarterly',
+			'quarterlyArticle',
+			toHits(
 				result?.quarterly,
 				(doc) => doc.title ?? 'Untitled',
 				(doc) => [doc.archiveId, doc.sourceKey].filter(Boolean).join(' · '),
 			),
-		},
-		{
-			label: 'Research',
-			type: 'researchArticle',
-			hits: toHits(result?.research, (doc) => doc.title ?? 'Untitled'),
-		},
-		{
-			label: 'People',
-			type: 'person',
-			hits: toHits(
+			result?.quarterlyCount,
+		),
+		searchGroup(
+			'Research',
+			'researchArticle',
+			toHits(result?.research, (doc) => doc.title ?? 'Untitled'),
+			result?.researchCount,
+		),
+		searchGroup(
+			'People',
+			'person',
+			toHits(
 				result?.people,
 				(doc) => [doc.firstName, doc.lastName].filter(Boolean).join(' ') || 'Unnamed',
 			),
-		},
-		{
-			label: 'Places',
-			type: 'place',
-			hits: toHits(result?.places, (doc) => doc.name ?? 'Unnamed'),
-		},
+			result?.peopleCount,
+		),
+		searchGroup(
+			'Places',
+			'place',
+			toHits(result?.places, (doc) => doc.name ?? 'Unnamed'),
+			result?.placeCount,
+		),
 	].filter((group) => group.hits.length > 0)
 
 	return {query, groups}

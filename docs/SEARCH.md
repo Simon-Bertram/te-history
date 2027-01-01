@@ -6,6 +6,7 @@ Collection and search pages are **URL-first** (`GET /search?q=`, `GET /images?to
 
 - Header search posts to `/search`.
 - GROQ `match` groups hits as Images, Documents, Quarterly, Research, People, and Places.
+- `/search` group headings show the true match total, e.g. `Images (6 results)` or `Documents (1 result)`. Each type still lists at most 12 hits (`SEARCH_RESULT_LIMIT`); capped groups say `shown of total`, e.g. `Images (12 of 593 results)`.
 - Archive ID-shaped queries are sorted to the top of Images.
 - People hits exclude name-index stubs with no public incoming links (`HAS_PUBLIC_INCOMING` existence check, not a full reverse-link count).
 - Facets on `/images` and `/documents` run GROQ on the server (`prerender = false`): township (Tredyffrin/Easttown first), place (images), subject (fuzzy tags last), decade, photographer (images; case-insensitive string match, `photographer=unattributed` for missing/empty), and image sort. Identical facet URLs may be absorbed at the edge (`s-maxage` / `stale-while-revalidate`).

@@ -42,3 +42,15 @@ export function formatDisplayingRangeSummary(options: {
 	const end = Math.min(page * pageSize, total)
 	return `Displaying ${start.toLocaleString('en-US')}–${end.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} ${label}`
 }
+
+export function formatSearchGroupCount(options: {shown: number; total: number}): string {
+	const {shown, total} = options
+	const totalLabel = total.toLocaleString('en-US')
+	const noun = total === 1 ? 'result' : 'results'
+
+	if (shown < total) {
+		return `${shown.toLocaleString('en-US')} of ${totalLabel} results`
+	}
+
+	return `${totalLabel} ${noun}`
+}

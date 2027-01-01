@@ -4,6 +4,7 @@ import {
 	catalogPageCount,
 	formatCatalogResultsSummary,
 	formatDisplayingRangeSummary,
+	formatSearchGroupCount,
 } from './catalogResults'
 
 describe('catalogPageCount', () => {
@@ -158,5 +159,23 @@ describe('formatDisplayingRangeSummary', () => {
 				plural: 'photographs',
 			}),
 		).toBe('Displaying 1–1 of 1 photograph')
+	})
+})
+
+describe('formatSearchGroupCount', () => {
+	test('uses singular for one result', () => {
+		expect(formatSearchGroupCount({shown: 1, total: 1})).toBe('1 result')
+	})
+
+	test('uses the shared total when the group is complete', () => {
+		expect(formatSearchGroupCount({shown: 6, total: 6})).toBe('6 results')
+	})
+
+	test('shows listed hits against the true total when capped', () => {
+		expect(formatSearchGroupCount({shown: 12, total: 593})).toBe('12 of 593 results')
+	})
+
+	test('localizes a large total', () => {
+		expect(formatSearchGroupCount({shown: 12, total: 1234})).toBe('12 of 1,234 results')
 	})
 })

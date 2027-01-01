@@ -1,0 +1,19 @@
+---
+import type {MarkProps} from 'astro-portabletext/types'
+
+import {hrefFor, type CatalogRef} from '../lib/href'
+
+type InternalLinkRef = CatalogRef & {
+	title?: string | null
+}
+
+type Props = MarkProps<{
+	reference?: InternalLinkRef | null
+}>
+
+const {node} = Astro.props
+const ref = node.markDef.reference
+const href = ref?._type && ref._type !== 'reference' ? hrefFor(ref, '') : undefined
+---
+
+{href ? <a href={href}><slot /></a> : <slot />}

@@ -1,4 +1,5 @@
 import HistoricalImageEmbed from '../components/HistoricalImageEmbed.astro'
+import InternalLink from '../components/InternalLink.astro'
 import InternalSubLinks from '../components/InternalSubLinks.astro'
 import PageBreak from '../components/PageBreak.astro'
 import PortableTextImage from '../components/PortableTextImage.astro'
@@ -11,5 +12,8 @@ export const portableTextComponents = {
 		internalSubLinks: InternalSubLinks,
 		pageBreak: PageBreak,
 		table: PortableTextTable,
+	},
+	mark: {
+		internalLink: InternalLink,
 	},
 }

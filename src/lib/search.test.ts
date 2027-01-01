@@ -1,6 +1,10 @@
+import {readFileSync} from 'node:fs'
+
 import {describe, expect, test} from 'bun:test'
 
 import {groupSearchHits} from './searchGroups'
+
+const searchQuerySource = readFileSync(new URL('./search.ts', import.meta.url), 'utf8')
 
 describe('groupSearchHits', () => {
 	test('returns no groups for a blank query', () => {
@@ -78,5 +82,52 @@ describe('groupSearchHits', () => {
 			],
 		})
 		expect(grouped.groups[0]?.hits.map((hit) => hit.meta)).toEqual(['MF37', 'MF01'])
+	})
+
+	test('keeps the true match total when a group is capped', () => {
+		const images = Array.from({length: 12}, (_, index) => ({
+			_id: `i${index}`,
+			_type: 'historicalImage' as const,
+			title: `Image ${index}`,
+			archiveId: `MF${index}`,
+		}))
+		const grouped = groupSearchHits('paoli', {images, imageCount: 593})
+		expect(grouped.groups[0]?.shown).toBe(12)
+		expect(grouped.groups[0]?.total).toBe(593)
+	})
+
+	test('keeps the shared total when a group is complete', () => {
+		const grouped = groupSearchHits('wilson', {
+			documents: [{_id: 'd1', _type: 'primarySource', title: 'Letter', archiveId: 'DOC001'}],
+			documentCount: 1,
+		})
+		expect(grouped.groups[0]?.shown).toBe(1)
+		expect(grouped.groups[0]?.total).toBe(1)
+	})
+})
+
+describe('SEARCH_CATALOG_QUERY', () => {
+	test('counts each type with the same filter as the sliced list', () => {
+		const filters = [
+			['images', 'imageCount', 'IMAGE_SEARCH_FILTER'],
+			['documents', 'documentCount', 'DOCUMENT_SEARCH_FILTER'],
+			['quarterly', 'quarterlyCount', 'QUARTERLY_SEARCH_FILTER'],
+			['research', 'researchCount', 'RESEARCH_SEARCH_FILTER'],
+			['people', 'peopleCount', 'PEOPLE_SEARCH_FILTER'],
+			['places', 'placeCount', 'PLACE_SEARCH_FILTER'],
+		] as const
+
+		for (const [listKey, countKey, filter] of filters) {
+			expect(searchQuerySource).toContain(`"${listKey}": *[\${${filter}}]`)
+			expect(searchQuerySource).toContain(`"${countKey}": count(*[\${${filter}}])`)
+		}
+	})
+
+	test('keeps the public incoming-link filter on the People count', () => {
+		expect(searchQuerySource).toContain('HAS_PUBLIC_INCOMING')
+		expect(searchQuerySource).toMatch(
+			/PEOPLE_SEARCH_FILTER[\s\S]*HAS_PUBLIC_INCOMING/,
+		)
+		expect(searchQuerySource).toContain('"peopleCount": count(*[${PEOPLE_SEARCH_FILTER}])')
 	})
 })

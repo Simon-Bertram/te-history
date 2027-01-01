@@ -2,6 +2,7 @@
 export const prerender = false
 
 import Layout from '../layouts/Layout.astro'
+import {formatSearchGroupCount} from '../lib/catalogResults'
 import {isExternalHref} from '../lib/href'
 import {searchCatalog} from '../lib/search'
 import {setSsrCacheControl} from '../lib/ssrCache'
@@ -45,7 +46,9 @@ const results = q.trim() ? await searchCatalog(q) : {query: q, groups: []}
 	{
 		results.groups.map((group) => (
 			<section class="mt-10">
-				<h2 class="text-2xl">{group.label}</h2>
+				<h2 class="text-2xl">
+					{group.label} ({formatSearchGroupCount({shown: group.shown, total: group.total})})
+				</h2>
 				<ul class="mt-3 list-none p-0">
 					{group.hits.map((hit) => (
 						<li class="border-b border-outline-variant/20 py-3">

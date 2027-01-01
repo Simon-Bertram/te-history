@@ -34,7 +34,7 @@ The GROQ **projection** is the public contract. If a field is not in the project
    # Non-sibling checkouts: TE_HISTORY_ROOT=/absolute/path/to/te-history
    ```
 
-   Then in this repo: `bun run typegen && bun run check`. Commit the updated `schema.json` and `sanity.types.ts` with the frontend change. Stale extracts leave arrays typed as old members only (for example `navLink` without `navMenu`).
+   Then in this repo: `bun run typegen && bun run check`. Commit the updated `schema.json` and `sanity.types.ts` with the frontend change. Stale extracts leave arrays typed as old members only (for example `navMenu` without `columns`).
 
 3. **Add or extend a named `defineQuery` in `src/lib/`**  
    Put GROQ next to related helpers (`people.ts`, `siteNavigation.ts`, …). Do not embed large queries in `.astro` files.
@@ -64,32 +64,37 @@ The GROQ **projection** is the public contract. If a field is not in the project
 7. **Use the helper from the page or layout**  
    Import result aliases from `src/lib/`, not raw `*_QUERY_RESULT` types in components. Pass props into `.astro` components.
 
-## Worked example: site navigation submenu
+## Worked example: site navigation dropdown columns
 
-Studio stores Header **Explore** as `_type: "navMenu"` with `children[]` of `navSubLink` (label + href, no `kind`). Leaf items remain `_type: "navLink"`.
+Studio stores Header **Explore** as `_type: "navMenu"` with `columns[]` of `navColumn` (`heading` optional, `links[]` of `navSubLink`). Leaf items remain `_type: "navLink"`. Search stays a leaf with `kind == "search"`. Studio `purpose` is editor-only and is omitted from the public projection.
 
-**Before (broken):** the query only projected leaf fields and the normalizer required `href`, so menus were dropped:
+**Before (broken):** the query only projected leaf fields, or still projected legacy `children[]`, so column menus were dropped:
 
 ```groq
-primaryLinks[]{_key, label, href, kind, purpose}
+primaryLinks[]{_key, label, href, kind}
 ```
 
-**After:** project `_type` and `children`, then branch in the normalizer / UI:
+**After:** project `_type` and `columns`, then branch in the normalizer / UI:
 
 ```groq
 primaryLinks[]{
-  _key, _type, label, href, kind, purpose,
-  children[]{_key, _type, label, href, purpose}
+  _key, _type, label, href, kind,
+  columns[]{
+    _key, _type, heading,
+    links[]{_key, _type, label, href}
+  }
 }
 ```
+
+A leftover `children[]` menu with no usable columns is wrapped as one untitled column. `flattenPageLinks` walks `columns[].links` if a footer dropdown appears; the Explore footer still renders a flat list.
 
 Frontend pieces:
 
 | Piece | Role |
 | --- | --- |
-| [`src/lib/nav.ts`](../src/lib/nav.ts) | `NavLink` / `NavMenu` / `NavItem` union |
+| [`src/lib/nav.ts`](../src/lib/nav.ts) | `NavLink` / `NavMenu` / `NavColumn` / `NavItem` union |
 | [`src/lib/siteNavigation.ts`](../src/lib/siteNavigation.ts) | Query, `asNavItems`, `pageLinks`, `flattenPageLinks` |
-| [`src/components/Navlinks.astro`](../src/components/Navlinks.astro) | Leaf links + `<details>` submenu |
+| [`src/components/Navlinks.astro`](../src/components/Navlinks.astro) | Leaf links + `<details>` submenu with columns and optional headings |
 | [`src/layouts/Layout.astro`](../src/layouts/Layout.astro) | Fetches nav; header gets menus, footer gets flattened links |
 
 ## Common pitfalls

@@ -1633,7 +1633,7 @@ export type DOCUMENTS_PAGE_QUERY_RESULT = {
 
 // Source: src/lib/documents.ts
 // Variable: DOCUMENT_BY_ARCHIVE_ID_QUERY
-// Query: *[_type == "primarySource" && archiveId == $archiveId][0]{			_id, title, archiveId, newspaper, date,	"transcription": transcription	[]{		...,		_type == "historicalImageEmbed" => {			...,			historicalImage->{				_id,				title,				archiveId,				imageFile {					...,					alt,						asset->{		_id,		metadata { dimensions { width, height } }	}				}			}		},		_type == "internalSubLinks" => {			...,			links[]->{				_id,				title,				"slug": slug.current			}		}	},	articleImage {		...,			asset->{		_id,		metadata { dimensions { width, height } }	}	}	}
+// Query: *[_type == "primarySource" && archiveId == $archiveId][0]{			_id, title, archiveId, newspaper, date,	"transcription": transcription	[]{			...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	},		_type == "table" => {			...,			rows[]{				...,				cells[]{					...,					value[]{							...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	}					}				}			}		}	},	articleImage {		...,			asset->{		_id,		metadata { dimensions { width, height } }	}	}	}
 export type DOCUMENT_BY_ARCHIVE_ID_QUERY_RESULT = {
   _id: string;
   title: string | null;
@@ -1651,12 +1651,31 @@ export type DOCUMENT_BY_ARCHIVE_ID_QUERY_RESULT = {
         style?:
           "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
         listItem?: "bullet" | "number";
-        markDefs?: Array<
+        markDefs: Array<
           | {
-              reference?:
-                | PrimarySourceReference
-                | QuarterlyArticleReference
-                | ResearchArticleReference;
+              reference:
+                | {
+                    _id: string;
+                    _type: "primarySource";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | {
+                    _id: string;
+                    _type: "quarterlyArticle";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | {
+                    _id: string;
+                    _type: "researchArticle";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | null;
               _type: "internalLink";
               _key: string;
             }
@@ -1665,7 +1684,7 @@ export type DOCUMENT_BY_ARCHIVE_ID_QUERY_RESULT = {
               _type: "link";
               _key: string;
             }
-        >;
+        > | null;
         level?: number;
         _type: "block";
         _key: string;
@@ -1702,9 +1721,9 @@ export type DOCUMENT_BY_ARCHIVE_ID_QUERY_RESULT = {
         _key: string;
         _type: "table";
         headerRows?: number;
-        rows?: Array<{
-          cells?: Array<{
-            value?: Array<{
+        rows: Array<{
+          cells: Array<{
+            value: Array<{
               children?: Array<{
                 marks?: Array<string>;
                 text?: string;
@@ -1721,21 +1740,21 @@ export type DOCUMENT_BY_ARCHIVE_ID_QUERY_RESULT = {
                 | "h6"
                 | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
+              markDefs: Array<{
                 href?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
-            }>;
+            }> | null;
             _type: "cell";
             _key: string;
-          }>;
+          }> | null;
           _type: "row";
           _key: string;
-        }>;
+        }> | null;
       }
   > | null;
   articleImage: {
@@ -2629,7 +2648,7 @@ export type QUARTERLY_ISSUES_QUERY_RESULT = Array<{
 
 // Source: src/lib/quarterly.ts
 // Variable: QUARTERLY_ARTICLE_BY_SLUG_QUERY
-// Query: *[_type == "quarterlyArticle" && slug.current == $slug][0]{			_id,	archiveId,	title,	authorText,	startPage,	endPage,	summary,	"slug": slug.current,	"issue": issueRef->{volume, issueNumber, season},	"body": body	[]{		...,		_type == "historicalImageEmbed" => {			...,			historicalImage->{				_id,				title,				archiveId,				imageFile {					...,					alt,						asset->{		_id,		metadata { dimensions { width, height } }	}				}			}		},		_type == "internalSubLinks" => {			...,			links[]->{				_id,				title,				"slug": slug.current			}		}	},	"notesAndReferences": notesAndReferences	[]{		...,		_type == "historicalImageEmbed" => {			...,			historicalImage->{				_id,				title,				archiveId,				imageFile {					...,					alt,						asset->{		_id,		metadata { dimensions { width, height } }	}				}			}		},		_type == "internalSubLinks" => {			...,			links[]->{				_id,				title,				"slug": slug.current			}		}	}	}
+// Query: *[_type == "quarterlyArticle" && slug.current == $slug][0]{			_id,	archiveId,	title,	authorText,	startPage,	endPage,	summary,	"slug": slug.current,	"issue": issueRef->{volume, issueNumber, season},	"body": body	[]{			...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	},		_type == "table" => {			...,			rows[]{				...,				cells[]{					...,					value[]{							...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	}					}				}			}		}	},	"notesAndReferences": notesAndReferences	[]{			...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	},		_type == "table" => {			...,			rows[]{				...,				cells[]{					...,					value[]{							...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	}					}				}			}		}	}	}
 export type QUARTERLY_ARTICLE_BY_SLUG_QUERY_RESULT = {
   _id: string;
   archiveId: string | null;
@@ -2655,12 +2674,31 @@ export type QUARTERLY_ARTICLE_BY_SLUG_QUERY_RESULT = {
         style?:
           "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
         listItem?: "bullet" | "number";
-        markDefs?: Array<
+        markDefs: Array<
           | {
-              reference?:
-                | PrimarySourceReference
-                | QuarterlyArticleReference
-                | ResearchArticleReference;
+              reference:
+                | {
+                    _id: string;
+                    _type: "primarySource";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | {
+                    _id: string;
+                    _type: "quarterlyArticle";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | {
+                    _id: string;
+                    _type: "researchArticle";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | null;
               _type: "internalLink";
               _key: string;
             }
@@ -2669,7 +2707,7 @@ export type QUARTERLY_ARTICLE_BY_SLUG_QUERY_RESULT = {
               _type: "link";
               _key: string;
             }
-        >;
+        > | null;
         level?: number;
         _type: "block";
         _key: string;
@@ -2728,11 +2766,11 @@ export type QUARTERLY_ARTICLE_BY_SLUG_QUERY_RESULT = {
     }>;
     style?: "normal";
     listItem?: "bullet";
-    markDefs?: Array<{
+    markDefs: Array<{
       href?: string;
       _type: "link";
       _key: string;
-    }>;
+    }> | null;
     level?: number;
     _type: "block";
     _key: string;
@@ -2741,7 +2779,7 @@ export type QUARTERLY_ARTICLE_BY_SLUG_QUERY_RESULT = {
 
 // Source: src/lib/quarterly.ts
 // Variable: QUARTERLY_ARTICLE_PATHS_QUERY
-// Query: *[_type == "quarterlyArticle" && defined(slug.current)]{			_id,	archiveId,	title,	authorText,	startPage,	endPage,	summary,	"slug": slug.current,	"issue": issueRef->{volume, issueNumber, season},	"body": body	[]{		...,		_type == "historicalImageEmbed" => {			...,			historicalImage->{				_id,				title,				archiveId,				imageFile {					...,					alt,						asset->{		_id,		metadata { dimensions { width, height } }	}				}			}		},		_type == "internalSubLinks" => {			...,			links[]->{				_id,				title,				"slug": slug.current			}		}	},	"notesAndReferences": notesAndReferences	[]{		...,		_type == "historicalImageEmbed" => {			...,			historicalImage->{				_id,				title,				archiveId,				imageFile {					...,					alt,						asset->{		_id,		metadata { dimensions { width, height } }	}				}			}		},		_type == "internalSubLinks" => {			...,			links[]->{				_id,				title,				"slug": slug.current			}		}	}	}
+// Query: *[_type == "quarterlyArticle" && defined(slug.current)]{			_id,	archiveId,	title,	authorText,	startPage,	endPage,	summary,	"slug": slug.current,	"issue": issueRef->{volume, issueNumber, season},	"body": body	[]{			...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	},		_type == "table" => {			...,			rows[]{				...,				cells[]{					...,					value[]{							...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	}					}				}			}		}	},	"notesAndReferences": notesAndReferences	[]{			...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	},		_type == "table" => {			...,			rows[]{				...,				cells[]{					...,					value[]{							...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	}					}				}			}		}	}	}
 export type QUARTERLY_ARTICLE_PATHS_QUERY_RESULT = Array<{
   _id: string;
   archiveId: string | null;
@@ -2767,12 +2805,31 @@ export type QUARTERLY_ARTICLE_PATHS_QUERY_RESULT = Array<{
         style?:
           "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
         listItem?: "bullet" | "number";
-        markDefs?: Array<
+        markDefs: Array<
           | {
-              reference?:
-                | PrimarySourceReference
-                | QuarterlyArticleReference
-                | ResearchArticleReference;
+              reference:
+                | {
+                    _id: string;
+                    _type: "primarySource";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | {
+                    _id: string;
+                    _type: "quarterlyArticle";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | {
+                    _id: string;
+                    _type: "researchArticle";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | null;
               _type: "internalLink";
               _key: string;
             }
@@ -2781,7 +2838,7 @@ export type QUARTERLY_ARTICLE_PATHS_QUERY_RESULT = Array<{
               _type: "link";
               _key: string;
             }
-        >;
+        > | null;
         level?: number;
         _type: "block";
         _key: string;
@@ -2840,11 +2897,11 @@ export type QUARTERLY_ARTICLE_PATHS_QUERY_RESULT = Array<{
     }>;
     style?: "normal";
     listItem?: "bullet";
-    markDefs?: Array<{
+    markDefs: Array<{
       href?: string;
       _type: "link";
       _key: string;
-    }>;
+    }> | null;
     level?: number;
     _type: "block";
     _key: string;
@@ -2881,7 +2938,7 @@ export type RESEARCH_ARTICLES_QUERY_RESULT = Array<{
 
 // Source: src/lib/research.ts
 // Variable: RESEARCH_BY_SLUG_QUERY
-// Query: *[_type == "researchArticle" && slug.current == $slug][0]{		_id, title,		"body": body	[]{		...,		_type == "historicalImageEmbed" => {			...,			historicalImage->{				_id,				title,				archiveId,				imageFile {					...,					alt,						asset->{		_id,		metadata { dimensions { width, height } }	}				}			}		},		_type == "internalSubLinks" => {			...,			links[]->{				_id,				title,				"slug": slug.current			}		}	},		"notesAndReferences": notesAndReferences	[]{		...,		_type == "historicalImageEmbed" => {			...,			historicalImage->{				_id,				title,				archiveId,				imageFile {					...,					alt,						asset->{		_id,		metadata { dimensions { width, height } }	}				}			}		},		_type == "internalSubLinks" => {			...,			links[]->{				_id,				title,				"slug": slug.current			}		}	}	}
+// Query: *[_type == "researchArticle" && slug.current == $slug][0]{		_id, title,		"body": body	[]{			...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	},		_type == "table" => {			...,			rows[]{				...,				cells[]{					...,					value[]{							...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	}					}				}			}		}	},		"notesAndReferences": notesAndReferences	[]{			...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	},		_type == "table" => {			...,			rows[]{				...,				cells[]{					...,					value[]{							...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	}					}				}			}		}	}	}
 export type RESEARCH_BY_SLUG_QUERY_RESULT = {
   _id: string;
   title: string | null;
@@ -2896,12 +2953,31 @@ export type RESEARCH_BY_SLUG_QUERY_RESULT = {
         style?:
           "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
         listItem?: "bullet" | "number";
-        markDefs?: Array<
+        markDefs: Array<
           | {
-              reference?:
-                | PrimarySourceReference
-                | QuarterlyArticleReference
-                | ResearchArticleReference;
+              reference:
+                | {
+                    _id: string;
+                    _type: "primarySource";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | {
+                    _id: string;
+                    _type: "quarterlyArticle";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | {
+                    _id: string;
+                    _type: "researchArticle";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | null;
               _type: "internalLink";
               _key: string;
             }
@@ -2910,7 +2986,7 @@ export type RESEARCH_BY_SLUG_QUERY_RESULT = {
               _type: "link";
               _key: string;
             }
-        >;
+        > | null;
         level?: number;
         _type: "block";
         _key: string;
@@ -2973,9 +3049,9 @@ export type RESEARCH_BY_SLUG_QUERY_RESULT = {
         _key: string;
         _type: "table";
         headerRows?: number;
-        rows?: Array<{
-          cells?: Array<{
-            value?: Array<{
+        rows: Array<{
+          cells: Array<{
+            value: Array<{
               children?: Array<{
                 marks?: Array<string>;
                 text?: string;
@@ -2992,21 +3068,21 @@ export type RESEARCH_BY_SLUG_QUERY_RESULT = {
                 | "h6"
                 | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
+              markDefs: Array<{
                 href?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
-            }>;
+            }> | null;
             _type: "cell";
             _key: string;
-          }>;
+          }> | null;
           _type: "row";
           _key: string;
-        }>;
+        }> | null;
       }
   > | null;
   notesAndReferences: Array<{
@@ -3018,11 +3094,11 @@ export type RESEARCH_BY_SLUG_QUERY_RESULT = {
     }>;
     style?: "normal";
     listItem?: "bullet";
-    markDefs?: Array<{
+    markDefs: Array<{
       href?: string;
       _type: "link";
       _key: string;
-    }>;
+    }> | null;
     level?: number;
     _type: "block";
     _key: string;
@@ -3031,7 +3107,7 @@ export type RESEARCH_BY_SLUG_QUERY_RESULT = {
 
 // Source: src/lib/research.ts
 // Variable: RESEARCH_PATHS_QUERY
-// Query: *[_type == "researchArticle" && defined(slug.current)]{		_id, title,		"body": body	[]{		...,		_type == "historicalImageEmbed" => {			...,			historicalImage->{				_id,				title,				archiveId,				imageFile {					...,					alt,						asset->{		_id,		metadata { dimensions { width, height } }	}				}			}		},		_type == "internalSubLinks" => {			...,			links[]->{				_id,				title,				"slug": slug.current			}		}	},		"notesAndReferences": notesAndReferences	[]{		...,		_type == "historicalImageEmbed" => {			...,			historicalImage->{				_id,				title,				archiveId,				imageFile {					...,					alt,						asset->{		_id,		metadata { dimensions { width, height } }	}				}			}		},		_type == "internalSubLinks" => {			...,			links[]->{				_id,				title,				"slug": slug.current			}		}	},		"slug": slug.current	}
+// Query: *[_type == "researchArticle" && defined(slug.current)]{		_id, title,		"body": body	[]{			...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	},		_type == "table" => {			...,			rows[]{				...,				cells[]{					...,					value[]{							...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	}					}				}			}		}	},		"notesAndReferences": notesAndReferences	[]{			...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	},		_type == "table" => {			...,			rows[]{				...,				cells[]{					...,					value[]{							...,	_type == "block" => {		...,			markDefs[]{		...,		_type == "internalLink" => {			...,			"reference": reference->{				_id,				_type,				title,				archiveId,				"slug": slug.current			}		}	}	},	_type == "historicalImageEmbed" => {		...,		historicalImage->{			_id,			title,			archiveId,			imageFile {				...,				alt,					asset->{		_id,		metadata { dimensions { width, height } }	}			}		}	},	_type == "internalSubLinks" => {		...,		links[]->{			_id,			title,			"slug": slug.current		}	}					}				}			}		}	},		"slug": slug.current	}
 export type RESEARCH_PATHS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
@@ -3046,12 +3122,31 @@ export type RESEARCH_PATHS_QUERY_RESULT = Array<{
         style?:
           "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
         listItem?: "bullet" | "number";
-        markDefs?: Array<
+        markDefs: Array<
           | {
-              reference?:
-                | PrimarySourceReference
-                | QuarterlyArticleReference
-                | ResearchArticleReference;
+              reference:
+                | {
+                    _id: string;
+                    _type: "primarySource";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | {
+                    _id: string;
+                    _type: "quarterlyArticle";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | {
+                    _id: string;
+                    _type: "researchArticle";
+                    title: string | null;
+                    archiveId: string | null;
+                    slug: string | null;
+                  }
+                | null;
               _type: "internalLink";
               _key: string;
             }
@@ -3060,7 +3155,7 @@ export type RESEARCH_PATHS_QUERY_RESULT = Array<{
               _type: "link";
               _key: string;
             }
-        >;
+        > | null;
         level?: number;
         _type: "block";
         _key: string;
@@ -3123,9 +3218,9 @@ export type RESEARCH_PATHS_QUERY_RESULT = Array<{
         _key: string;
         _type: "table";
         headerRows?: number;
-        rows?: Array<{
-          cells?: Array<{
-            value?: Array<{
+        rows: Array<{
+          cells: Array<{
+            value: Array<{
               children?: Array<{
                 marks?: Array<string>;
                 text?: string;
@@ -3142,21 +3237,21 @@ export type RESEARCH_PATHS_QUERY_RESULT = Array<{
                 | "h6"
                 | "normal";
               listItem?: "bullet" | "number";
-              markDefs?: Array<{
+              markDefs: Array<{
                 href?: string;
                 _type: "link";
                 _key: string;
-              }>;
+              }> | null;
               level?: number;
               _type: "block";
               _key: string;
-            }>;
+            }> | null;
             _type: "cell";
             _key: string;
-          }>;
+          }> | null;
           _type: "row";
           _key: string;
-        }>;
+        }> | null;
       }
   > | null;
   notesAndReferences: Array<{
@@ -3168,11 +3263,11 @@ export type RESEARCH_PATHS_QUERY_RESULT = Array<{
     }>;
     style?: "normal";
     listItem?: "bullet";
-    markDefs?: Array<{
+    markDefs: Array<{
       href?: string;
       _type: "link";
       _key: string;
-    }>;
+    }> | null;
     level?: number;
     _type: "block";
     _key: string;
@@ -3182,7 +3277,7 @@ export type RESEARCH_PATHS_QUERY_RESULT = Array<{
 
 // Source: src/lib/search.ts
 // Variable: SEARCH_CATALOG_QUERY
-// Query: {	"images": *[_type == "historicalImage" && (archiveId match $exact || title match $q || archiveId match $q)] | order(title asc)[0...12]{		_id, _type, title, archiveId	},	"documents": *[_type == "primarySource" && (archiveId match $exact || title match $q)] | order(title asc)[0...12]{		_id, _type, title, archiveId, newspaper	},	"quarterly": *[_type == "quarterlyArticle" && (archiveId match $exact || title match $q || sourceKey match $exact || slug.current match $exact)] | order(title asc)[0...12]{		_id, _type, title, "slug": slug.current, archiveId, sourceKey	},	"research": *[_type == "researchArticle" && (title match $q || archiveId match $exact)] | order(title asc)[0...12]{		_id, _type, title, "slug": slug.current, archiveId	},	"people": *[_type == "person" && (firstName match $q || lastName match $q) && 	defined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)] | order(lastName asc)[0...12]{		_id, _type, firstName, lastName, "slug": coalesce(slug.current, _id)	},	"places": *[_type in ["township", "location"] && name match $q] | order(name asc)[0...12]{		_id, _type, name, "slug": coalesce(slug.current, _id)	}}
+// Query: {	"images": *[_type == "historicalImage" && (archiveId match $exact || title match $q || archiveId match $q)] | order(title asc)[0...12]{		_id, _type, title, archiveId	},	"imageCount": count(*[_type == "historicalImage" && (archiveId match $exact || title match $q || archiveId match $q)]),	"documents": *[_type == "primarySource" && (archiveId match $exact || title match $q)] | order(title asc)[0...12]{		_id, _type, title, archiveId, newspaper	},	"documentCount": count(*[_type == "primarySource" && (archiveId match $exact || title match $q)]),	"quarterly": *[_type == "quarterlyArticle" && (archiveId match $exact || title match $q || sourceKey match $exact || slug.current match $exact)] | order(title asc)[0...12]{		_id, _type, title, "slug": slug.current, archiveId, sourceKey	},	"quarterlyCount": count(*[_type == "quarterlyArticle" && (archiveId match $exact || title match $q || sourceKey match $exact || slug.current match $exact)]),	"research": *[_type == "researchArticle" && (title match $q || archiveId match $exact)] | order(title asc)[0...12]{		_id, _type, title, "slug": slug.current, archiveId	},	"researchCount": count(*[_type == "researchArticle" && (title match $q || archiveId match $exact)]),	"people": *[_type == "person" && (firstName match $q || lastName match $q) && 	defined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)] | order(lastName asc)[0...12]{		_id, _type, firstName, lastName, "slug": coalesce(slug.current, _id)	},	"peopleCount": count(*[_type == "person" && (firstName match $q || lastName match $q) && 	defined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)]),	"places": *[_type in ["township", "location"] && name match $q] | order(name asc)[0...12]{		_id, _type, name, "slug": coalesce(slug.current, _id)	},	"placeCount": count(*[_type in ["township", "location"] && name match $q])}
 export type SEARCH_CATALOG_QUERY_RESULT = {
   images: Array<{
     _id: string;
@@ -3190,6 +3285,7 @@ export type SEARCH_CATALOG_QUERY_RESULT = {
     title: string | null;
     archiveId: string | null;
   }>;
+  imageCount: number;
   documents: Array<{
     _id: string;
     _type: "primarySource";
@@ -3197,6 +3293,7 @@ export type SEARCH_CATALOG_QUERY_RESULT = {
     archiveId: string | null;
     newspaper: string | null;
   }>;
+  documentCount: number;
   quarterly: Array<{
     _id: string;
     _type: "quarterlyArticle";
@@ -3205,6 +3302,7 @@ export type SEARCH_CATALOG_QUERY_RESULT = {
     archiveId: string | null;
     sourceKey: string | null;
   }>;
+  quarterlyCount: number;
   research: Array<{
     _id: string;
     _type: "researchArticle";
@@ -3212,6 +3310,7 @@ export type SEARCH_CATALOG_QUERY_RESULT = {
     slug: string | null;
     archiveId: string | null;
   }>;
+  researchCount: number;
   people: Array<{
     _id: string;
     _type: "person";
@@ -3219,6 +3318,7 @@ export type SEARCH_CATALOG_QUERY_RESULT = {
     lastName: string | null;
     slug: string;
   }>;
+  peopleCount: number;
   places: Array<
     | {
         _id: string;
@@ -3233,11 +3333,12 @@ export type SEARCH_CATALOG_QUERY_RESULT = {
         slug: string;
       }
   >;
+  placeCount: number;
 };
 
 // Source: src/lib/siteNavigation.ts
 // Variable: SITE_NAVIGATION_QUERY
-// Query: *[_id == "siteNavigation"][0]{		primaryLinks[]{			_key,			_type,			label,			href,			kind,			purpose,			children[]{_key, _type, label, href, purpose}		},		secondaryLinks[]{			_key,			_type,			label,			href,			kind,			purpose,			children[]{_key, _type, label, href, purpose}		}	}
+// Query: *[_id == "siteNavigation"][0]{		primaryLinks[]{			_key,			_type,			label,			href,			kind,			columns[]{				_key,				_type,				heading,				links[]{_key, _type, label, href}			},			children[]{_key, _type, label, href}		},		secondaryLinks[]{			_key,			_type,			label,			href,			kind,			columns[]{				_key,				_type,				heading,				links[]{_key, _type, label, href}			},			children[]{_key, _type, label, href}		}	}
 export type SITE_NAVIGATION_QUERY_RESULT =
   | {
       primaryLinks: null;
@@ -3251,7 +3352,7 @@ export type SITE_NAVIGATION_QUERY_RESULT =
             label: string | null;
             href: string | null;
             kind: "page" | "search" | null;
-            purpose: string | null;
+            columns: null;
             children: null;
           }
         | {
@@ -3260,13 +3361,22 @@ export type SITE_NAVIGATION_QUERY_RESULT =
             label: string | null;
             href: null;
             kind: null;
-            purpose: string | null;
+            columns: Array<{
+              _key: string;
+              _type: "navColumn";
+              heading: string | null;
+              links: Array<{
+                _key: string;
+                _type: "navSubLink";
+                label: string | null;
+                href: string | null;
+              }> | null;
+            }> | null;
             children: Array<{
               _key: string;
               _type: "navSubLink";
               label: string | null;
               href: string | null;
-              purpose: string | null;
             }> | null;
           }
       > | null;
@@ -3277,7 +3387,7 @@ export type SITE_NAVIGATION_QUERY_RESULT =
             label: string | null;
             href: string | null;
             kind: "page" | "search" | null;
-            purpose: string | null;
+            columns: null;
             children: null;
           }
         | {
@@ -3286,13 +3396,22 @@ export type SITE_NAVIGATION_QUERY_RESULT =
             label: string | null;
             href: null;
             kind: null;
-            purpose: string | null;
+            columns: Array<{
+              _key: string;
+              _type: "navColumn";
+              heading: string | null;
+              links: Array<{
+                _key: string;
+                _type: "navSubLink";
+                label: string | null;
+                href: string | null;
+              }> | null;
+            }> | null;
             children: Array<{
               _key: string;
               _type: "navSubLink";
               label: string | null;
               href: string | null;
-              purpose: string | null;
             }> | null;
           }
       > | null;
@@ -3395,7 +3514,7 @@ declare global {
     '\n\t*[_type == "historicalImage" && defined(archiveId)]{\n\t_id, title, archiveId, description, dateTaken,\n\timageFile {\n\t\t...,\n\t\talt,\n\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t},\n\t"township": township->name,\n\t"location": location->{_id, name, "slug": coalesce(slug.current, _id)},\n\t"people": people[]->{_id, firstName, lastName, "slug": coalesce(slug.current, _id)},\n\t"subjects": subjects[]->{_id, title, "slug": coalesce(slug.current, _id)},\n\tphotographer,\n\tcontributor,\n\trights,\n\treferences\n}\n': IMAGE_STATIC_PATHS_QUERY_RESULT;
     '\n\tcount(*[_type == "historicalImage" && defined(imageFile.asset)])\n': IMAGE_CATALOG_TOTAL_QUERY_RESULT;
     '{\n\t"total": count(*[_type == "primarySource"]),\n\t"documents": *[_type == "primarySource"] | order(title asc)[0...24]{\n\t\t\n\t_id, title, archiveId, newspaper, "year": date.year,\n\t"excerpt": pt::text(transcription),\n\tarticleImage\n\n\t}\n}': DOCUMENTS_PAGE_QUERY_RESULT;
-    '\n\t*[_type == "primarySource" && archiveId == $archiveId][0]{\n\t\t\n\t_id, title, archiveId, newspaper, date,\n\t"transcription": transcription\n\t[]{\n\t\t...,\n\t\t_type == "historicalImageEmbed" => {\n\t\t\t...,\n\t\t\thistoricalImage->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\timageFile {\n\t\t\t\t\t...,\n\t\t\t\t\talt,\n\t\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "internalSubLinks" => {\n\t\t\t...,\n\t\t\tlinks[]->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n,\n\tarticleImage {\n\t\t...,\n\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t}\n\n\t}\n': DOCUMENT_BY_ARCHIVE_ID_QUERY_RESULT;
+    '\n\t*[_type == "primarySource" && archiveId == $archiveId][0]{\n\t\t\n\t_id, title, archiveId, newspaper, date,\n\t"transcription": transcription\n\t[]{\n\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n,\n\t\t_type == "table" => {\n\t\t\t...,\n\t\t\trows[]{\n\t\t\t\t...,\n\t\t\t\tcells[]{\n\t\t\t\t\t...,\n\t\t\t\t\tvalue[]{\n\t\t\t\t\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n,\n\tarticleImage {\n\t\t...,\n\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t}\n\n\t}\n': DOCUMENT_BY_ARCHIVE_ID_QUERY_RESULT;
     '\n\t*[_type == "familyLine" && defined(title) && title != ""] | order(title asc){\n\t\t\n\t_id, title, description, "slug": coalesce(slug.current, _id),\n\t"personCount": count(*[_type == "person" && references(^._id) && \n\tdefined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)\n])\n\n\t}\n': FAMILIES_INDEX_QUERY_RESULT;
     '\n\t*[_type == "familyLine" && (_id == $slug || slug.current == $slug)][0]{\n\t\t\n\t_id, title, description, "slug": coalesce(slug.current, _id),\n\t"people": *[_type == "person" && references(^._id) && \n\tdefined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)\n] | order(lastName asc, firstName asc){\n\t\t_id, firstName, lastName, "slug": coalesce(slug.current, _id),\n\t\t"imageCount": count(*[_type == "historicalImage" && references(^._id)])\n\t},\n\t"imageCount": count(*[_type == "historicalImage" && references(^._id)]),\n\t"images": *[_type == "historicalImage" && references(^._id)] | order(dateTaken.year asc)[0...12]{\n\t\t\n\t_id, title, archiveId, dateTaken,\n\timageFile {\n\t\t...,\n\t\talt\n\t},\n\t"township": township->name\n\n\t}\n\n\t}\n': FAMILY_HUB_QUERY_RESULT;
     '\n\t*[_type == "familyLine" && defined(title) && title != ""]{\n\t\t\n\t_id, title, description, "slug": coalesce(slug.current, _id),\n\t"people": *[_type == "person" && references(^._id) && \n\tdefined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)\n] | order(lastName asc, firstName asc){\n\t\t_id, firstName, lastName, "slug": coalesce(slug.current, _id),\n\t\t"imageCount": count(*[_type == "historicalImage" && references(^._id)])\n\t},\n\t"imageCount": count(*[_type == "historicalImage" && references(^._id)]),\n\t"images": *[_type == "historicalImage" && references(^._id)] | order(dateTaken.year asc)[0...12]{\n\t\t\n\t_id, title, archiveId, dateTaken,\n\timageFile {\n\t\t...,\n\t\talt\n\t},\n\t"township": township->name\n\n\t}\n\n\t}\n': FAMILY_HUB_PATHS_QUERY_RESULT;
@@ -3413,15 +3532,15 @@ declare global {
     '\n\t*[_type == "property" && defined(historicalName) && historicalName != ""]{\n\t\t\n\t_id, historicalName, propertyType, evolutionNotes, modernAddress, "slug": coalesce(slug.current, _id),\n\t"yearBuilt": yearBuilt.year,\n\t"location": location->{_id, name, "slug": coalesce(slug.current, _id)},\n\t"township": township->{_id, name, "slug": coalesce(slug.current, _id)},\n\t"parentEstate": parentEstate->{_id, historicalName, "slug": coalesce(slug.current, _id)},\n\t"notableResidents": notableResidents[]->{_id, firstName, lastName, "slug": coalesce(slug.current, _id)},\n\t"relatedEntities": *[_type in ["organization", "business"] && references(^._id)] | order(name asc){\n\t\t_id, _type, name, "slug": coalesce(slug.current, _id)\n\t},\n\t"imageCount": count(*[_type == "historicalImage" && references(^._id)]),\n\t"images": *[_type == "historicalImage" && references(^._id)] | order(dateTaken.year asc)[0...12]{\n\t\t\n\t_id, title, archiveId, dateTaken,\n\timageFile {\n\t\t...,\n\t\talt\n\t},\n\t"township": township->name\n\n\t},\n\t"documents": *[_type == "primarySource" && references(^._id)] | order(title asc)[0...8]{\n\t\t\n\t_id, title, archiveId\n\n\t},\n\t"quarterly": *[_type == "quarterlyArticle" && references(^._id)] | order(title asc)[0...8]{\n\t\t_id, title, "slug": slug.current\n\t},\n\t"research": *[_type == "researchArticle" && references(^._id)] | order(title asc)[0...6]{\n\t\t_id, title, "slug": slug.current\n\t}\n\n\t}\n': PROPERTY_HUB_PATHS_QUERY_RESULT;
     '\n\t*[_type == "quarterlyIssue" && count(*[_type == "quarterlyArticle" && issueRef._ref == ^._id]) > 0] | order(volume desc, issueNumber desc)[0]{\n\t\t_id,\n\t\tvolume,\n\t\tissueNumber,\n\t\tseason,\n\t\tcoverImage,\n\t\t"articles": *[_type == "quarterlyArticle" && issueRef._ref == ^._id] | order(startPage asc)[0...8]{\n\t\t\t\n\t_id, title, authorText, startPage, "slug": slug.current\n\n\t\t}\n\t}\n': LATEST_QUARTERLY_ISSUE_QUERY_RESULT;
     '\n\t*[_type == "quarterlyIssue"] | order(volume desc, issueNumber desc){\n\t\t_id, volume, issueNumber, season, publicationDate,\n\t\t"articles": *[_type == "quarterlyArticle" && issueRef._ref == ^._id] | order(startPage asc){\n\t\t\t\n\t_id, title, authorText, startPage, "slug": slug.current\n\n\t\t}\n\t}\n': QUARTERLY_ISSUES_QUERY_RESULT;
-    '\n\t*[_type == "quarterlyArticle" && slug.current == $slug][0]{\n\t\t\n\t_id,\n\tarchiveId,\n\ttitle,\n\tauthorText,\n\tstartPage,\n\tendPage,\n\tsummary,\n\t"slug": slug.current,\n\t"issue": issueRef->{volume, issueNumber, season},\n\t"body": body\n\t[]{\n\t\t...,\n\t\t_type == "historicalImageEmbed" => {\n\t\t\t...,\n\t\t\thistoricalImage->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\timageFile {\n\t\t\t\t\t...,\n\t\t\t\t\talt,\n\t\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "internalSubLinks" => {\n\t\t\t...,\n\t\t\tlinks[]->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n,\n\t"notesAndReferences": notesAndReferences\n\t[]{\n\t\t...,\n\t\t_type == "historicalImageEmbed" => {\n\t\t\t...,\n\t\t\thistoricalImage->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\timageFile {\n\t\t\t\t\t...,\n\t\t\t\t\talt,\n\t\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "internalSubLinks" => {\n\t\t\t...,\n\t\t\tlinks[]->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\n\t}\n': QUARTERLY_ARTICLE_BY_SLUG_QUERY_RESULT;
-    '\n\t*[_type == "quarterlyArticle" && defined(slug.current)]{\n\t\t\n\t_id,\n\tarchiveId,\n\ttitle,\n\tauthorText,\n\tstartPage,\n\tendPage,\n\tsummary,\n\t"slug": slug.current,\n\t"issue": issueRef->{volume, issueNumber, season},\n\t"body": body\n\t[]{\n\t\t...,\n\t\t_type == "historicalImageEmbed" => {\n\t\t\t...,\n\t\t\thistoricalImage->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\timageFile {\n\t\t\t\t\t...,\n\t\t\t\t\talt,\n\t\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "internalSubLinks" => {\n\t\t\t...,\n\t\t\tlinks[]->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n,\n\t"notesAndReferences": notesAndReferences\n\t[]{\n\t\t...,\n\t\t_type == "historicalImageEmbed" => {\n\t\t\t...,\n\t\t\thistoricalImage->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\timageFile {\n\t\t\t\t\t...,\n\t\t\t\t\talt,\n\t\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "internalSubLinks" => {\n\t\t\t...,\n\t\t\tlinks[]->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\n\t}\n': QUARTERLY_ARTICLE_PATHS_QUERY_RESULT;
+    '\n\t*[_type == "quarterlyArticle" && slug.current == $slug][0]{\n\t\t\n\t_id,\n\tarchiveId,\n\ttitle,\n\tauthorText,\n\tstartPage,\n\tendPage,\n\tsummary,\n\t"slug": slug.current,\n\t"issue": issueRef->{volume, issueNumber, season},\n\t"body": body\n\t[]{\n\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n,\n\t\t_type == "table" => {\n\t\t\t...,\n\t\t\trows[]{\n\t\t\t\t...,\n\t\t\t\tcells[]{\n\t\t\t\t\t...,\n\t\t\t\t\tvalue[]{\n\t\t\t\t\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n,\n\t"notesAndReferences": notesAndReferences\n\t[]{\n\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n,\n\t\t_type == "table" => {\n\t\t\t...,\n\t\t\trows[]{\n\t\t\t\t...,\n\t\t\t\tcells[]{\n\t\t\t\t\t...,\n\t\t\t\t\tvalue[]{\n\t\t\t\t\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\n\t}\n': QUARTERLY_ARTICLE_BY_SLUG_QUERY_RESULT;
+    '\n\t*[_type == "quarterlyArticle" && defined(slug.current)]{\n\t\t\n\t_id,\n\tarchiveId,\n\ttitle,\n\tauthorText,\n\tstartPage,\n\tendPage,\n\tsummary,\n\t"slug": slug.current,\n\t"issue": issueRef->{volume, issueNumber, season},\n\t"body": body\n\t[]{\n\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n,\n\t\t_type == "table" => {\n\t\t\t...,\n\t\t\trows[]{\n\t\t\t\t...,\n\t\t\t\tcells[]{\n\t\t\t\t\t...,\n\t\t\t\t\tvalue[]{\n\t\t\t\t\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n,\n\t"notesAndReferences": notesAndReferences\n\t[]{\n\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n,\n\t\t_type == "table" => {\n\t\t\t...,\n\t\t\trows[]{\n\t\t\t\t...,\n\t\t\t\tcells[]{\n\t\t\t\t\t...,\n\t\t\t\t\tvalue[]{\n\t\t\t\t\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\n\t}\n': QUARTERLY_ARTICLE_PATHS_QUERY_RESULT;
     '\n\t*[_type == "researchArticle" && featuredOnSite == true] | order(featuredRank asc, title asc)[0...3]{\n\t\t_id, title, "slug": slug.current, featuredRank\n\t}\n': FEATURED_RESEARCH_QUERY_RESULT;
     '\n\t*[_type == "researchArticle" && defined(slug.current)] | order(title asc)[0...3]{\n\t\t_id, title, "slug": slug.current\n\t}\n': FEATURED_RESEARCH_FALLBACK_QUERY_RESULT;
     '\n\t*[_type == "researchArticle" && defined(slug.current)] | order(title asc){\n\t\t_id, title, "slug": slug.current\n\t}\n': RESEARCH_ARTICLES_QUERY_RESULT;
-    '\n\t*[_type == "researchArticle" && slug.current == $slug][0]{\n\t\t_id, title,\n\t\t"body": body\n\t[]{\n\t\t...,\n\t\t_type == "historicalImageEmbed" => {\n\t\t\t...,\n\t\t\thistoricalImage->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\timageFile {\n\t\t\t\t\t...,\n\t\t\t\t\talt,\n\t\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "internalSubLinks" => {\n\t\t\t...,\n\t\t\tlinks[]->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n,\n\t\t"notesAndReferences": notesAndReferences\n\t[]{\n\t\t...,\n\t\t_type == "historicalImageEmbed" => {\n\t\t\t...,\n\t\t\thistoricalImage->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\timageFile {\n\t\t\t\t\t...,\n\t\t\t\t\talt,\n\t\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "internalSubLinks" => {\n\t\t\t...,\n\t\t\tlinks[]->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t}\n': RESEARCH_BY_SLUG_QUERY_RESULT;
-    '\n\t*[_type == "researchArticle" && defined(slug.current)]{\n\t\t_id, title,\n\t\t"body": body\n\t[]{\n\t\t...,\n\t\t_type == "historicalImageEmbed" => {\n\t\t\t...,\n\t\t\thistoricalImage->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\timageFile {\n\t\t\t\t\t...,\n\t\t\t\t\talt,\n\t\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "internalSubLinks" => {\n\t\t\t...,\n\t\t\tlinks[]->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n,\n\t\t"notesAndReferences": notesAndReferences\n\t[]{\n\t\t...,\n\t\t_type == "historicalImageEmbed" => {\n\t\t\t...,\n\t\t\thistoricalImage->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\timageFile {\n\t\t\t\t\t...,\n\t\t\t\t\talt,\n\t\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t\t}\n\t\t\t}\n\t\t},\n\t\t_type == "internalSubLinks" => {\n\t\t\t...,\n\t\t\tlinks[]->{\n\t\t\t\t_id,\n\t\t\t\ttitle,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n,\n\t\t"slug": slug.current\n\t}\n': RESEARCH_PATHS_QUERY_RESULT;
-    '{\n\t"images": *[_type == "historicalImage" && (archiveId match $exact || title match $q || archiveId match $q)] | order(title asc)[0...12]{\n\t\t_id, _type, title, archiveId\n\t},\n\t"documents": *[_type == "primarySource" && (archiveId match $exact || title match $q)] | order(title asc)[0...12]{\n\t\t_id, _type, title, archiveId, newspaper\n\t},\n\t"quarterly": *[_type == "quarterlyArticle" && (archiveId match $exact || title match $q || sourceKey match $exact || slug.current match $exact)] | order(title asc)[0...12]{\n\t\t_id, _type, title, "slug": slug.current, archiveId, sourceKey\n\t},\n\t"research": *[_type == "researchArticle" && (title match $q || archiveId match $exact)] | order(title asc)[0...12]{\n\t\t_id, _type, title, "slug": slug.current, archiveId\n\t},\n\t"people": *[_type == "person" && (firstName match $q || lastName match $q) && \n\tdefined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)\n] | order(lastName asc)[0...12]{\n\t\t_id, _type, firstName, lastName, "slug": coalesce(slug.current, _id)\n\t},\n\t"places": *[_type in ["township", "location"] && name match $q] | order(name asc)[0...12]{\n\t\t_id, _type, name, "slug": coalesce(slug.current, _id)\n\t}\n}': SEARCH_CATALOG_QUERY_RESULT;
-    '\n\t*[_id == "siteNavigation"][0]{\n\t\tprimaryLinks[]{\n\t\t\t_key,\n\t\t\t_type,\n\t\t\tlabel,\n\t\t\thref,\n\t\t\tkind,\n\t\t\tpurpose,\n\t\t\tchildren[]{_key, _type, label, href, purpose}\n\t\t},\n\t\tsecondaryLinks[]{\n\t\t\t_key,\n\t\t\t_type,\n\t\t\tlabel,\n\t\t\thref,\n\t\t\tkind,\n\t\t\tpurpose,\n\t\t\tchildren[]{_key, _type, label, href, purpose}\n\t\t}\n\t}\n': SITE_NAVIGATION_QUERY_RESULT;
+    '\n\t*[_type == "researchArticle" && slug.current == $slug][0]{\n\t\t_id, title,\n\t\t"body": body\n\t[]{\n\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n,\n\t\t_type == "table" => {\n\t\t\t...,\n\t\t\trows[]{\n\t\t\t\t...,\n\t\t\t\tcells[]{\n\t\t\t\t\t...,\n\t\t\t\t\tvalue[]{\n\t\t\t\t\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n,\n\t\t"notesAndReferences": notesAndReferences\n\t[]{\n\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n,\n\t\t_type == "table" => {\n\t\t\t...,\n\t\t\trows[]{\n\t\t\t\t...,\n\t\t\t\tcells[]{\n\t\t\t\t\t...,\n\t\t\t\t\tvalue[]{\n\t\t\t\t\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\t}\n': RESEARCH_BY_SLUG_QUERY_RESULT;
+    '\n\t*[_type == "researchArticle" && defined(slug.current)]{\n\t\t_id, title,\n\t\t"body": body\n\t[]{\n\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n,\n\t\t_type == "table" => {\n\t\t\t...,\n\t\t\trows[]{\n\t\t\t\t...,\n\t\t\t\tcells[]{\n\t\t\t\t\t...,\n\t\t\t\t\tvalue[]{\n\t\t\t\t\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n,\n\t\t"notesAndReferences": notesAndReferences\n\t[]{\n\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n,\n\t\t_type == "table" => {\n\t\t\t...,\n\t\t\trows[]{\n\t\t\t\t...,\n\t\t\t\tcells[]{\n\t\t\t\t\t...,\n\t\t\t\t\tvalue[]{\n\t\t\t\t\t\t\n\t...,\n\t_type == "block" => {\n\t\t...,\n\t\t\n\tmarkDefs[]{\n\t\t...,\n\t\t_type == "internalLink" => {\n\t\t\t...,\n\t\t\t"reference": reference->{\n\t\t\t\t_id,\n\t\t\t\t_type,\n\t\t\t\ttitle,\n\t\t\t\tarchiveId,\n\t\t\t\t"slug": slug.current\n\t\t\t}\n\t\t}\n\t}\n\n\t},\n\t_type == "historicalImageEmbed" => {\n\t\t...,\n\t\thistoricalImage->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\tarchiveId,\n\t\t\timageFile {\n\t\t\t\t...,\n\t\t\t\talt,\n\t\t\t\t\n\tasset->{\n\t\t_id,\n\t\tmetadata { dimensions { width, height } }\n\t}\n\n\t\t\t}\n\t\t}\n\t},\n\t_type == "internalSubLinks" => {\n\t\t...,\n\t\tlinks[]->{\n\t\t\t_id,\n\t\t\ttitle,\n\t\t\t"slug": slug.current\n\t\t}\n\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n,\n\t\t"slug": slug.current\n\t}\n': RESEARCH_PATHS_QUERY_RESULT;
+    '{\n\t"images": *[_type == "historicalImage" && (archiveId match $exact || title match $q || archiveId match $q)] | order(title asc)[0...12]{\n\t\t_id, _type, title, archiveId\n\t},\n\t"imageCount": count(*[_type == "historicalImage" && (archiveId match $exact || title match $q || archiveId match $q)]),\n\t"documents": *[_type == "primarySource" && (archiveId match $exact || title match $q)] | order(title asc)[0...12]{\n\t\t_id, _type, title, archiveId, newspaper\n\t},\n\t"documentCount": count(*[_type == "primarySource" && (archiveId match $exact || title match $q)]),\n\t"quarterly": *[_type == "quarterlyArticle" && (archiveId match $exact || title match $q || sourceKey match $exact || slug.current match $exact)] | order(title asc)[0...12]{\n\t\t_id, _type, title, "slug": slug.current, archiveId, sourceKey\n\t},\n\t"quarterlyCount": count(*[_type == "quarterlyArticle" && (archiveId match $exact || title match $q || sourceKey match $exact || slug.current match $exact)]),\n\t"research": *[_type == "researchArticle" && (title match $q || archiveId match $exact)] | order(title asc)[0...12]{\n\t\t_id, _type, title, "slug": slug.current, archiveId\n\t},\n\t"researchCount": count(*[_type == "researchArticle" && (title match $q || archiveId match $exact)]),\n\t"people": *[_type == "person" && (firstName match $q || lastName match $q) && \n\tdefined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)\n] | order(lastName asc)[0...12]{\n\t\t_id, _type, firstName, lastName, "slug": coalesce(slug.current, _id)\n\t},\n\t"peopleCount": count(*[_type == "person" && (firstName match $q || lastName match $q) && \n\tdefined(*[_type in ["historicalImage", "primarySource", "quarterlyArticle", "researchArticle"] && references(^._id)][0]._id)\n]),\n\t"places": *[_type in ["township", "location"] && name match $q] | order(name asc)[0...12]{\n\t\t_id, _type, name, "slug": coalesce(slug.current, _id)\n\t},\n\t"placeCount": count(*[_type in ["township", "location"] && name match $q])\n}': SEARCH_CATALOG_QUERY_RESULT;
+    '\n\t*[_id == "siteNavigation"][0]{\n\t\tprimaryLinks[]{\n\t\t\t_key,\n\t\t\t_type,\n\t\t\tlabel,\n\t\t\thref,\n\t\t\tkind,\n\t\t\tcolumns[]{\n\t\t\t\t_key,\n\t\t\t\t_type,\n\t\t\t\theading,\n\t\t\t\tlinks[]{_key, _type, label, href}\n\t\t\t},\n\t\t\tchildren[]{_key, _type, label, href}\n\t\t},\n\t\tsecondaryLinks[]{\n\t\t\t_key,\n\t\t\t_type,\n\t\t\tlabel,\n\t\t\thref,\n\t\t\tkind,\n\t\t\tcolumns[]{\n\t\t\t\t_key,\n\t\t\t\t_type,\n\t\t\t\theading,\n\t\t\t\tlinks[]{_key, _type, label, href}\n\t\t\t},\n\t\t\tchildren[]{_key, _type, label, href}\n\t\t}\n\t}\n': SITE_NAVIGATION_QUERY_RESULT;
     '\n\t*[_type == "category"] | order(title asc){\n\t\t_id, title, description, "slug": coalesce(slug.current, _id),\n\t\t"imageCount": count(*[_type == "historicalImage" && references(^._id)])\n\t}\n': SUBJECT_HUBS_QUERY_RESULT;
     '\n\t*[_type == "category" && (_id == $slug || slug.current == $slug)][0]{\n\t\t\n\t_id, title, description, "slug": coalesce(slug.current, _id),\n\t"imageCount": count(*[_type == "historicalImage" && references(^._id)]),\n\t"images": *[_type == "historicalImage" && references(^._id)] | order(dateTaken.year asc)[0...12]{\n\t\t\n\t_id, title, archiveId, dateTaken,\n\timageFile {\n\t\t...,\n\t\talt\n\t},\n\t"township": township->name\n\n\t},\n\t"documents": *[_type == "primarySource" && references(^._id)] | order(title asc)[0...8]{\n\t\t\n\t_id, title, archiveId\n\n\t},\n\t"quarterly": *[_type == "quarterlyArticle" && references(^._id)] | order(title asc)[0...8]{\n\t\t_id, title, "slug": slug.current\n\t}\n\n\t}\n': SUBJECT_HUB_QUERY_RESULT;
     '\n\t*[_type == "category"]{\n\t_id, title, description, "slug": coalesce(slug.current, _id),\n\t"imageCount": count(*[_type == "historicalImage" && references(^._id)]),\n\t"images": *[_type == "historicalImage" && references(^._id)] | order(dateTaken.year asc)[0...12]{\n\t\t\n\t_id, title, archiveId, dateTaken,\n\timageFile {\n\t\t...,\n\t\talt\n\t},\n\t"township": township->name\n\n\t},\n\t"documents": *[_type == "primarySource" && references(^._id)] | order(title asc)[0...8]{\n\t\t\n\t_id, title, archiveId\n\n\t},\n\t"quarterly": *[_type == "quarterlyArticle" && references(^._id)] | order(title asc)[0...8]{\n\t\t_id, title, "slug": slug.current\n\t}\n}\n': SUBJECT_PATHS_QUERY_RESULT;

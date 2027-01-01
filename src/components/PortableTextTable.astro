@@ -2,6 +2,8 @@
 import {PortableText} from 'astro-portabletext'
 import type {PortableTextProps} from 'astro-portabletext/types'
 
+import {portableTextComponents} from '../lib/portableTextComponents'
+
 interface TableCell {
 	_type: 'cell'
 	_key: string
@@ -50,7 +52,7 @@ const bodyClass = `${cellClass} text-on-surface`
 									(Array.isArray(cell.value)
 										? cell.value.length > 0
 										: true) ? (
-										<PortableText value={cell.value} />
+										<PortableText value={cell.value} components={portableTextComponents} />
 									) : null
 								return isHeader ? (
 									<th scope="col" class={headerClass}>
